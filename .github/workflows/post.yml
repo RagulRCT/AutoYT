@@ -7,6 +7,7 @@ on:
       topic:    { description: "Force a topic (blank = auto)", required: false }
       language: { description: "Tamil / English (blank = random)", required: false }
       category: { description: "space/scifi/artifacts/kids/trending (blank = random)", required: false }
+      scheduled: { description: "true = external timer (slot logic, skips if nothing due)", required: false }
 concurrency: { group: autoyt, cancel-in-progress: false }
 permissions: { contents: write }
 jobs:
@@ -31,12 +32,14 @@ jobs:
           IN_TOPIC: ${{ inputs.topic }}
           IN_LANG: ${{ inputs.language }}
           IN_CAT: ${{ inputs.category }}
+          IN_SCHED: ${{ inputs.scheduled }}
+          EVENT: ${{ github.event_name }}
         run: |
           args=""
           [ -n "$IN_TOPIC" ] && args="$args --topic \"$IN_TOPIC\""
           [ -n "$IN_LANG" ] && args="$args --language $IN_LANG"
           [ -n "$IN_CAT" ] && args="$args --category $IN_CAT"
-          [ "${{ github.event_name }}" = "schedule" ] && args="$args --scheduled"
+          { [ "$EVENT" = "schedule" ] || [ "$IN_SCHED" = "true" ]; } && args="$args --scheduled"
           eval python -u run.py $args
       - name: Save history
         if: always()
