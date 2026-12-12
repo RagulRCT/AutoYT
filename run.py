@@ -3,6 +3,7 @@ from pipeline.util import ROOT, load_config, history, save_history, utc_now
 from pipeline import topics, script as scr, images, voice, edit, thumbnail
 
 def prep(cfg, language, category):
+    if sys.platform != "darwin": cfg["fonts"] = cfg.get("fonts_linux", cfg["fonts"])
     cfg["_lang"] = language; cfg["_font"] = cfg["fonts"].get(language, "Arial Black")
     v = cfg["voices"][language]; cfg["_voice"] = v["kids"] if category == "kids" and "kids" in v else v["default"]
     suffix = cfg["styles"].get(category, ""); cfg["image_style"] = suffix
@@ -16,11 +17,17 @@ def save_rec(hist, rec):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--auth", action="store_true"); ap.add_argument("--topic"); ap.add_argument("--upload-run")
-    ap.add_argument("--language"); ap.add_argument("--category"); ap.add_argument("--slot"); ap.add_argument("--no-upload", action="store_true")
+    ap.add_argument("--language"); ap.add_argument("--category"); ap.add_argument("--slot"); ap.add_argument("--no-upload", action="store_true"); ap.add_argument("--scheduled", action="store_true"); ap.add_argument("--print-refresh-token", action="store_true")
     a = ap.parse_args()
     if a.auth:
         from pipeline import upload; return upload.authorize()
+    if a.print_refresh_token:
+        from pipeline import upload; return print(upload.refresh_token())
     cfg = load_config(); hist = history()
+    if a.scheduled:  # cloud cron: respect the daily YouTube quota (resets midnight Pacific)
+        from pipeline.util import pt_date
+        n = sum(1 for h in hist if h.get("status") == "uploaded" and h.get("uploaded_at") and pt_date(h["uploaded_at"]) == pt_date())
+        if n >= cfg.get("daily_upload_limit", 6): print(f"quota reached ({n}), skipping"); return
     if a.upload_run:
         from pipeline import upload
         rec = next(h for h in hist if h["run"] == a.upload_run); d = os.path.join(ROOT, "runs", a.upload_run)

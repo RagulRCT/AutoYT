@@ -67,5 +67,9 @@
     "shorts"
   ],
   "ai_disclosure": true,
-  "review_before_upload": false
+  "review_before_upload": false,
+  "fonts_linux": {
+    "Tamil": "Noto Sans Tamil",
+    "English": "DejaVu Sans"
+  }
 }

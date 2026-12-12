@@ -6,7 +6,13 @@ SECRET, TOKEN = os.path.join(ROOT, "client_secret.json"), os.path.join(ROOT, "to
 SCOPE = "https://www.googleapis.com/auth/youtube.upload"
 
 def _client():
+    if os.environ.get("GOOGLE_CLIENT_ID"):   # cloud (GitHub Actions secrets)
+        return {"client_id": os.environ["GOOGLE_CLIENT_ID"], "client_secret": os.environ["GOOGLE_CLIENT_SECRET"],
+                "token_uri": "https://oauth2.googleapis.com/token", "auth_uri": "https://accounts.google.com/o/oauth2/auth"}
     d = json.load(open(SECRET)); return d.get("installed") or d.get("web")
+
+def refresh_token():
+    return os.environ.get("YT_REFRESH_TOKEN") or json.load(open(TOKEN))["refresh_token"]
 
 def authorize():
     c = _client(); code = {}
@@ -24,9 +30,9 @@ def authorize():
     json.dump(tok, open(TOKEN, "w")); os.chmod(TOKEN, 0o600); print("token saved")
 
 def _access():
-    c = _client(); t = json.load(open(TOKEN))
+    c = _client()
     r = json.loads(_http(c["token_uri"], urllib.parse.urlencode({"client_id": c["client_id"], "client_secret": c["client_secret"],
-                                                                "refresh_token": t["refresh_token"], "grant_type": "refresh_token"}).encode()))
+                                                                "refresh_token": refresh_token(), "grant_type": "refresh_token"}).encode()))
     return r["access_token"]
 
 def set_thumbnail(vid, jpg):

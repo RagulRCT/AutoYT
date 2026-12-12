@@ -1,7 +1,7 @@
 client_secret*.json
 token.json
 runs/
-history.json
+
 .venv/
 __pycache__/
 *.pyc
