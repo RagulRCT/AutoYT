@@ -1,12 +1,7 @@
 name: AutoYT
 on:
   schedule:   # IST 09:00, 11:00, 13:00, 17:00, 19:00, 21:00  (UTC = IST - 5:30)
-    - cron: "30 3 * * *"
-    - cron: "30 5 * * *"
-    - cron: "30 7 * * *"
-    - cron: "30 11 * * *"
-    - cron: "30 13 * * *"
-    - cron: "30 15 * * *"
+    - cron: "*/20 * * * *"   # frequent checks; run.py posts only when an IST slot is due and unfilled
   workflow_dispatch:
     inputs:
       topic:    { description: "Force a topic (blank = auto)", required: false }
