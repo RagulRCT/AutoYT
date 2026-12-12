@@ -6,7 +6,7 @@ LANG = {
  "English": "Write in punchy conversational English at a 7th-grade reading level.",
 }
 SCHEMA = ('{"title": str (<=70 chars, in the video language, curiosity-driven, never a lie), "thumb_text": str (2-4 words in the video language, shocking), '
-          '"description": str (2 lines + 3 hashtags), "tags": [str], "scenes": [{"narration": str, "image_prompt": str (ENGLISH, vivid, concrete, no text, no real faces)}]}')
+          '"description": str (2 lines + 3 hashtags), "tags": [str], "scenes": [{"narration": str, "image_prompt": str (ENGLISH, vivid, concrete, no text, no real faces), "media": "stock" or "generated" ("stock" = real, searchable things like galaxies, animals, cities, lab, ancient objects; "generated" = abstract/impossible/specific scenes), "stock_query": str (2-3 plain English keywords for a stock-photo search, e.g. "galaxy stars")}]}')
 
 def write_script(cfg, topic, language, category):
     n = cfg["scenes"]; words = int(cfg["duration_target_sec"] * cfg["words_per_sec"][language])

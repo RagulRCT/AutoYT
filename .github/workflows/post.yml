@@ -29,6 +29,7 @@ jobs:
       - name: Generate and upload
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
@@ -51,7 +52,7 @@ jobs:
       - name: Build Pages site
         if: always()
         run: |
-          mkdir site && cp docs/*.html site/
+          mkdir site && cp docs/*.html site/ && cp config.json site/config.json
           python3 -c "import json;h=json.load(open('history.json'));[r.pop('error',None) for r in h];json.dump(h[-80:],open('site/history.json','w'))"
       - uses: actions/upload-pages-artifact@v3
         if: always()

@@ -28,6 +28,10 @@ def render(cfg, images, scenes, total, wav, outdir, out_mp4):
     ends = [s["end"] + 0.18 for s in scenes]; starts = [0.0] + ends[:-1]
     for i, img in enumerate(images):
         d = ends[i] - starts[i]; n = int(round(d * FPS))
+        vid = os.path.join(outdir, f"vid{i}.mp4")
+        if os.path.exists(vid):   # stock video clip: loop/trim to the scene length, cover-crop to portrait
+            inputs += ["-stream_loop", "-1", "-t", f"{d:.3f}", "-i", vid]
+            filt.append(f"[{i}:v]fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,format=yuv420p[v{i}]"); continue
         inputs += ["-i", img]
         z = "min(zoom+0.0007,1.18)" if i % 2 == 0 else "if(eq(on,0),1.18,max(zoom-0.0007,1.0))"
         x = "iw/2-(iw/zoom/2)" + ("+on*0.6" if i % 3 == 1 else "-on*0.6" if i % 3 == 2 else "")

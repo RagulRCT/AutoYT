@@ -44,7 +44,7 @@
     "trending": "vibrant cinematic digital illustration, dramatic lighting"
   },
   "image_model": "flux",
-  "image_source": "pollinations",
+  "image_source": "mixed",
   "gemini_images": false,
   "caption_color": "FFFFFF",
   "caption_highlight": "FFD400",
@@ -71,5 +71,13 @@
   "fonts_linux": {
     "Tamil": "Noto Sans Tamil",
     "English": "DejaVu Sans"
-  }
+  },
+  "pixabay_types": {
+    "kids": "vector",
+    "trending": "illustration",
+    "space": "photo",
+    "scifi": "illustration",
+    "artifacts": "photo"
+  },
+  "use_video": true
 }

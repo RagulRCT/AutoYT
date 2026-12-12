@@ -21,12 +21,22 @@ def _pexels(query, seed):
     if not ph: raise RuntimeError("no pexels result")
     return _req(ph[seed % len(ph)]["src"]["portrait"])
 
-def _pixabay(query, seed):
+def _pixabay(query, seed, kind="photo"):
     r = json.loads(_req("https://pixabay.com/api/?" + urllib.parse.urlencode({"key": os.environ["PIXABAY_API_KEY"], "q": query, "orientation": "vertical",
-                                                                              "image_type": "photo", "per_page": 12, "safesearch": "true", "min_height": 1200})))
+                                                                              "image_type": kind, "per_page": 12, "safesearch": "true", "min_height": 1200})))
     hits = r.get("hits") or []
     if not hits: raise RuntimeError("no pixabay result")
     return _req(hits[seed % len(hits)]["largeImageURL"])
+
+def _pixabay_video(query, seed, kind="all"):
+    r = json.loads(_req("https://pixabay.com/api/videos/?" + urllib.parse.urlencode({"key": os.environ["PIXABAY_API_KEY"], "q": query, "video_type": kind,
+                                                                                    "per_page": 20, "safesearch": "true"})))
+    hits = [h for h in (r.get("hits") or []) if h.get("duration", 0) >= 3]
+    if not hits: raise RuntimeError("no pixabay video")
+    v = hits[seed % len(hits)]["videos"]
+    for size in ("medium", "small", "large", "tiny"):
+        if v.get(size, {}).get("url"): return _req(v[size]["url"], timeout=120)
+    raise RuntimeError("no pixabay video url")
 
 def _hf(prompt, seed):
     return _req("https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell", json.dumps({"inputs": prompt[:1000], "parameters": {"seed": seed}}).encode(),
@@ -79,31 +89,48 @@ def _ok(data, seen):
     if h in seen: return False
     seen.add(h); return True
 
-def _one(cfg, i, sc, seen):
+def _still_from_video(mp4_path):
+    from .util import FF
+    import subprocess
+    jpg = mp4_path[:-4] + ".jpg"
+    subprocess.run([FF, "-y", "-v", "error", "-ss", "1", "-i", mp4_path, "-frames:v", "1", "-q:v", "2", jpg], check=True)
+    return open(jpg, "rb").read()
+
+def _one(cfg, i, sc, seen, outdir):
+    """Returns (jpg_bytes, video_path_or_None). Stock-friendly scenes try Pixabay video -> Pixabay image -> Pollinations;
+    abstract scenes try Pollinations -> Pixabay image. Whichever provider fails, the other is the fallback."""
     prompt = f"{sc['image_prompt']}, {cfg['image_style']}"
-    chain = []
-    q = " ".join(sc["image_prompt"].split()[:8])
-    if cfg.get("image_source") in ("pexels", "pixabay", "stock"):
-        if os.environ.get("PEXELS_API_KEY"): chain.append(lambda s: _pexels(q, s))
-        if os.environ.get("PIXABAY_API_KEY"): chain.append(lambda s: _pixabay(q, s))
-    if os.environ.get("GEMINI_API_KEY") and cfg.get("gemini_images"): chain.append(lambda s: _gemini(prompt, s))
-    if os.environ.get("CF_ACCOUNT_ID") and os.environ.get("CF_API_TOKEN"): chain.append(lambda s: _cloudflare(prompt, s))
-    chain.append(lambda s: _pollinations(prompt, s, cfg["image_model"]))
+    q = sc.get("stock_query") or " ".join(sc["image_prompt"].split()[:4])
+    cat = cfg.get("_category", ""); kind = cfg.get("pixabay_types", {}).get(cat, "photo")
+    vkind = "animation" if cat in ("kids", "scifi") else "film"
+    pix = bool(os.environ.get("PIXABAY_API_KEY")) and cfg.get("image_source", "mixed") in ("mixed", "pixabay", "stock")
+    poll = ("img", lambda s: _pollinations(prompt, s, cfg["image_model"]))
+    stock = []
+    if pix:
+        if cfg.get("use_video", True) and sc.get("media", "stock") != "generated": stock.append(("vid", lambda s: _pixabay_video(q, s, vkind)))
+        stock.append(("img", lambda s: _pixabay(q, s, kind)))
+    chain = ([poll] + stock[-1:]) if sc.get("media") == "generated" else (stock + [poll])
+    if os.environ.get("GEMINI_API_KEY") and cfg.get("gemini_images"): chain.insert(0, ("img", lambda s: _gemini(prompt, s)))
+    if os.environ.get("CF_ACCOUNT_ID") and os.environ.get("CF_API_TOKEN"): chain.insert(0, ("img", lambda s: _cloudflare(prompt, s)))
     for attempt in range(4):
         seed = i * 7 + 3 + attempt * 1000
-        for fn in chain:
+        for kind_, fn in chain:
             try:
                 d = fn(seed)
-                if _ok(d, seen): return d
-                print(f"  scene {i + 1}: image rejected by quality check, retrying")
+                if kind_ == "vid":
+                    vp = os.path.join(outdir, f"vid{i}.mp4"); open(vp, "wb").write(d); still = _still_from_video(vp)
+                    if _ok(still, seen): return still, vp
+                    os.remove(vp); print(f"  scene {i + 1}: video rejected, trying next source")
+                elif _ok(d, seen): return d, None
+                else: print(f"  scene {i + 1}: image rejected by quality check, retrying")
             except Exception as e: print(f"  scene {i + 1}: provider failed ({str(e)[:70]})")
-    raise RuntimeError(f"no valid image for scene {i + 1}")
+    raise RuntimeError(f"no valid media for scene {i + 1}")
 
 def make_images(cfg, script, outdir):
     keyed = bool(os.environ.get("CF_ACCOUNT_ID") and os.environ.get("CF_API_TOKEN") or os.environ.get("PEXELS_API_KEY") or os.environ.get("PIXABAY_API_KEY") or os.environ.get("POLLINATIONS_API_KEY"))
     seen = set(); scenes = script["scenes"]; paths = [os.path.join(outdir, f"img{i}.jpg") for i in range(len(scenes))]
     def job(i):
-        open(paths[i], "wb").write(_one(cfg, i, scenes[i], seen)); print("image", i + 1, "/", len(scenes))
+        jpg, vp = _one(cfg, i, scenes[i], seen, outdir); open(paths[i], "wb").write(jpg); print("media", i + 1, "/", len(scenes), "(video)" if vp else "(image)")
     if keyed:
         with ThreadPoolExecutor(3) as ex: list(ex.map(job, range(len(scenes))))
     else:

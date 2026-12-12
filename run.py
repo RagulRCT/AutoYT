@@ -4,7 +4,7 @@ from pipeline import topics, script as scr, images, voice, edit, thumbnail
 
 def prep(cfg, language, category):
     if sys.platform != "darwin": cfg["fonts"] = cfg.get("fonts_linux", cfg["fonts"])
-    cfg["_lang"] = language; cfg["_font"] = cfg["fonts"].get(language, "Arial Black")
+    cfg["_lang"] = language; cfg["_category"] = category; cfg["_font"] = cfg["fonts"].get(language, "Arial Black")
     v = cfg["voices"][language]; cfg["_voice"] = v["kids"] if category == "kids" and "kids" in v else v["default"]
     suffix = cfg["styles"].get(category, ""); cfg["image_style"] = suffix
     return cfg
