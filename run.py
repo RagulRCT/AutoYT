@@ -1,0 +1,58 @@
+import argparse, json, os, sys, time, traceback, datetime
+from pipeline.util import ROOT, load_config, history, save_history, utc_now
+from pipeline import topics, script as scr, images, voice, edit, thumbnail
+
+def prep(cfg, language, category):
+    cfg["_lang"] = language; cfg["_font"] = cfg["fonts"].get(language, "Arial Black")
+    v = cfg["voices"][language]; cfg["_voice"] = v["kids"] if category == "kids" and "kids" in v else v["default"]
+    suffix = cfg["styles"].get(category, ""); cfg["image_style"] = suffix
+    return cfg
+
+def save_rec(hist, rec):
+    for i, h in enumerate(hist):
+        if h["run"] == rec["run"]: hist[i] = rec; break
+    save_history(hist)
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--auth", action="store_true"); ap.add_argument("--topic"); ap.add_argument("--upload-run")
+    ap.add_argument("--language"); ap.add_argument("--category"); ap.add_argument("--slot"); ap.add_argument("--no-upload", action="store_true")
+    a = ap.parse_args()
+    if a.auth:
+        from pipeline import upload; return upload.authorize()
+    cfg = load_config(); hist = history()
+    if a.upload_run:
+        from pipeline import upload
+        rec = next(h for h in hist if h["run"] == a.upload_run); d = os.path.join(ROOT, "runs", a.upload_run)
+        meta = json.load(open(os.path.join(d, "meta.json")))
+        rec["youtube_id"] = upload.upload(cfg, meta["script"], os.path.join(d, "final.mp4"), os.path.join(d, "thumb.jpg"), rec.get("category") == "kids", rec.get("language", "English"))
+        rec.update(status="uploaded", uploaded_at=utc_now(), error=None); save_rec(hist, rec); print("uploaded https://youtu.be/" + rec["youtube_id"]); return
+    language = a.language or topics.weighted(cfg["language_weights"]); category = a.category or topics.weighted(cfg["category_weights"])
+    cfg = prep(cfg, language, category)
+    run = datetime.datetime.now().strftime("%Y%m%d-%H%M%S"); d = os.path.join(ROOT, "runs", run); os.makedirs(d)
+    rec = {"run": run, "status": "running", "topic": None, "language": language, "category": category, "slot": a.slot, "started_at": utc_now()}
+    hist.append(rec); save_history(hist)
+    try:
+        t0 = time.time(); print(f"[1/6] topic  (language={language}, category={category})")
+        topic = {"topic": a.topic, "hook": "", "why_trending": ""} if a.topic else topics.pick_topic(cfg, hist[:-1], language, category)
+        rec["topic"] = topic["topic"]; save_rec(hist, rec); print("  ->", topic)
+        print("[2/6] script"); s = scr.write_script(cfg, topic, language, category)
+        json.dump({"topic": topic, "script": s}, open(os.path.join(d, "meta.json"), "w"), indent=2, ensure_ascii=False)
+        rec["title"] = s["title"]; save_rec(hist, rec)
+        print("[3/6] images"); imgs = images.make_images(cfg, s, d)
+        print("[4/6] voice"); wav, sc, total = voice.make_voice(cfg, s, d); print("  voice seconds", round(total, 1))
+        print("[5/6] edit"); mp4 = edit.render(cfg, imgs, sc, total, wav, d, os.path.join(d, "final.mp4"))
+        thumbnail.make(cfg, s, imgs, os.path.join(d, "thumb.jpg"), language)
+        rec.update(status="ready", seconds=round(total, 1), render_sec=round(time.time() - t0)); save_rec(hist, rec)
+        if cfg["upload_enabled"] and (cfg.get("auto_publish") or not cfg.get("review_before_upload")) and not a.no_upload:
+            print("[6/6] upload"); from pipeline import upload
+            try:
+                rec["youtube_id"] = upload.upload(cfg, s, mp4, os.path.join(d, "thumb.jpg"), category == "kids", language)
+                rec.update(status="uploaded", uploaded_at=utc_now()); print("https://youtu.be/" + rec["youtube_id"])
+            except Exception as e:
+                rec.update(status="upload_failed", error=str(e)); print("UPLOAD FAILED", e)
+        else: print("[6/6] upload skipped")
+        save_rec(hist, rec); print("DONE", mp4)
+    except Exception as e:
+        rec.update(status="failed", error=str(e)[:300]); save_rec(hist, rec); traceback.print_exc(); sys.exit(1)
+main()

@@ -1,0 +1,11 @@
+client_secret*.json
+token.json
+runs/
+history.json
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+server.log
+schedule_state.json

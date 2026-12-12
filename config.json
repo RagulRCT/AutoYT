@@ -1,0 +1,71 @@
+{
+  "niche": "viral educational shorts: space, kids, sci-fi, real artifacts and trending curiosities",
+  "category_weights": {
+    "space": 28,
+    "scifi": 18,
+    "artifacts": 22,
+    "trending": 22,
+    "kids": 10
+  },
+  "language_weights": {
+    "Tamil": 60,
+    "English": 20
+  },
+  "trends_geo": {
+    "Tamil": "IN",
+    "English": "US"
+  },
+  "scenes": 7,
+  "duration_target_sec": 45,
+  "words_per_sec": {
+    "Tamil": 1.9,
+    "English": 2.4
+  },
+  "voices": {
+    "Tamil": {
+      "default": "ta-IN-ValluvarNeural",
+      "kids": "ta-IN-PallaviNeural"
+    },
+    "English": {
+      "default": "en-US-AndrewMultilingualNeural",
+      "kids": "en-US-AnaNeural"
+    }
+  },
+  "voice_rate": "-3%",
+  "fonts": {
+    "Tamil": "Tamil Sangam MN",
+    "English": "Arial Black"
+  },
+  "styles": {
+    "space": "cinematic space photography, dramatic lighting, ultra detailed, vivid colors",
+    "scifi": "cinematic sci-fi concept art, neon and volumetric light, ultra detailed",
+    "artifacts": "photorealistic museum photography of an ancient artifact, dramatic side lighting, dark background",
+    "kids": "cute colorful 3D cartoon illustration, soft lighting, friendly, child-friendly, bright pastel colors",
+    "trending": "vibrant cinematic digital illustration, dramatic lighting"
+  },
+  "image_model": "flux",
+  "image_source": "pollinations",
+  "gemini_images": false,
+  "caption_color": "FFFFFF",
+  "caption_highlight": "FFD400",
+  "privacy": "public",
+  "upload_enabled": true,
+  "auto_publish": true,
+  "daily_upload_limit": 6,
+  "scheduler_enabled": true,
+  "schedule_times": [
+    "09:00",
+    "11:00",
+    "13:00",
+    "17:00",
+    "19:00",
+    "21:00"
+  ],
+  "catchup_minutes": 100,
+  "keep_days": 10,
+  "tags_extra": [
+    "shorts"
+  ],
+  "ai_disclosure": true,
+  "review_before_upload": false
+}

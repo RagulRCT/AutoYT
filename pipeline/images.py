@@ -1,0 +1,111 @@
+"""Image providers, best first. Keyed providers have no 45s limit; anonymous Pollinations is the slow last resort.
+ PEXELS_API_KEY (stock photos, free) | CF_ACCOUNT_ID + CF_API_TOKEN (Cloudflare FLUX, free daily quota) | POLLINATIONS_API_KEY | anonymous"""
+import base64, hashlib, io, json, os, time, urllib.parse, urllib.error, urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from PIL import Image, ImageStat
+from .util import UA
+
+def _req(url, data=None, headers=None, timeout=150):
+    return urllib.request.urlopen(urllib.request.Request(url, data, {"User-Agent": UA, **(headers or {})}), timeout=timeout).read()
+
+def _cloudflare(prompt, seed):
+    u = f"https://api.cloudflare.com/client/v4/accounts/{os.environ['CF_ACCOUNT_ID']}/ai/run/@cf/black-forest-labs/flux-1-schnell"
+    r = json.loads(_req(u, json.dumps({"prompt": prompt[:2000], "steps": 6, "seed": seed}).encode(),
+                        {"Authorization": "Bearer " + os.environ["CF_API_TOKEN"], "Content-Type": "application/json"}))
+    return base64.b64decode(r["result"]["image"])
+
+def _pexels(query, seed):
+    r = json.loads(_req("https://api.pexels.com/v1/search?" + urllib.parse.urlencode({"query": query, "orientation": "portrait", "per_page": 8}),
+                        {"Authorization": os.environ["PEXELS_API_KEY"]}))
+    ph = r.get("photos") or []
+    if not ph: raise RuntimeError("no pexels result")
+    return _req(ph[seed % len(ph)]["src"]["portrait"])
+
+def _pixabay(query, seed):
+    r = json.loads(_req("https://pixabay.com/api/?" + urllib.parse.urlencode({"key": os.environ["PIXABAY_API_KEY"], "q": query, "orientation": "vertical",
+                                                                              "image_type": "photo", "per_page": 12, "safesearch": "true", "min_height": 1200})))
+    hits = r.get("hits") or []
+    if not hits: raise RuntimeError("no pixabay result")
+    return _req(hits[seed % len(hits)]["largeImageURL"])
+
+def _hf(prompt, seed):
+    return _req("https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell", json.dumps({"inputs": prompt[:1000], "parameters": {"seed": seed}}).encode(),
+                {"Authorization": "Bearer " + os.environ["HF_TOKEN"], "Content-Type": "application/json", "Accept": "image/jpeg"})
+
+_gem_dead = set()
+def _gemini(prompt, seed):
+    key = os.environ["GEMINI_API_KEY"]; last = None
+    for model in ("gemini-3.1-flash-image", "gemini-2.5-flash-image"):
+        if model in _gem_dead: continue
+        body = {"contents": [{"parts": [{"text": "Generate a vertical 9:16 image, no text or watermark: " + prompt}]}],
+                "generationConfig": {"responseModalities": ["IMAGE", "TEXT"]}}
+        if True: body["generationConfig"]["imageConfig"] = {"aspectRatio": "9:16"}
+        try:
+            r = json.loads(_req(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}", json.dumps(body).encode(),
+                                {"Content-Type": "application/json"}, timeout=120))
+            for part in r["candidates"][0]["content"]["parts"]:
+                if "inlineData" in part: return base64.b64decode(part["inlineData"]["data"])
+            last = "no image in reply"
+        except urllib.error.HTTPError as e:
+            last = f"{model} http {e.code}"
+            if e.code in (400, 403, 404, 429): _gem_dead.add(model)   # not free for this key / quota gone: stop trying it
+        except Exception as e: last = str(e)
+    raise RuntimeError(last or "gemini image unavailable")
+
+import threading
+_poll_lock = threading.Lock()
+def _pollinations(prompt, seed, model):
+    with _poll_lock: return _pollinations_locked(prompt, seed, model)
+
+def _pollinations_locked(prompt, seed, model):
+    url = "https://image.pollinations.ai/prompt/" + urllib.parse.quote(prompt) + f"?width=1080&height=1920&nologo=true&model={model}&seed={seed}"
+    h = {"Authorization": "Bearer " + os.environ["POLLINATIONS_API_KEY"]} if os.environ.get("POLLINATIONS_API_KEY") else {}
+    for _ in range(6):
+        try: return _req(url, headers=h)
+        except urllib.error.HTTPError as e:
+            if e.code == 402: print("  anonymous limit hit, waiting 46s (add a key in .env to skip this)"); time.sleep(46)
+            else: time.sleep(4)
+        except Exception: time.sleep(4)
+    raise RuntimeError("pollinations failed")
+
+def _ok(data, seen):
+    """Reject tiny/blank/too-dark/duplicate images so we never ship a bad frame."""
+    try: im = Image.open(io.BytesIO(data)).convert("RGB")
+    except Exception: return False
+    if im.width < 480 or im.height < 480 or len(data) < 8000: return False
+    st = ImageStat.Stat(im.convert("L"))
+    if st.stddev[0] < 12 or st.mean[0] < 8: return False
+    h = hashlib.md5(im.resize((16, 16)).tobytes()).hexdigest()
+    if h in seen: return False
+    seen.add(h); return True
+
+def _one(cfg, i, sc, seen):
+    prompt = f"{sc['image_prompt']}, {cfg['image_style']}"
+    chain = []
+    q = " ".join(sc["image_prompt"].split()[:8])
+    if cfg.get("image_source") in ("pexels", "pixabay", "stock"):
+        if os.environ.get("PEXELS_API_KEY"): chain.append(lambda s: _pexels(q, s))
+        if os.environ.get("PIXABAY_API_KEY"): chain.append(lambda s: _pixabay(q, s))
+    if os.environ.get("GEMINI_API_KEY") and cfg.get("gemini_images"): chain.append(lambda s: _gemini(prompt, s))
+    if os.environ.get("CF_ACCOUNT_ID") and os.environ.get("CF_API_TOKEN"): chain.append(lambda s: _cloudflare(prompt, s))
+    chain.append(lambda s: _pollinations(prompt, s, cfg["image_model"]))
+    for attempt in range(4):
+        seed = i * 7 + 3 + attempt * 1000
+        for fn in chain:
+            try:
+                d = fn(seed)
+                if _ok(d, seen): return d
+                print(f"  scene {i + 1}: image rejected by quality check, retrying")
+            except Exception as e: print(f"  scene {i + 1}: provider failed ({str(e)[:70]})")
+    raise RuntimeError(f"no valid image for scene {i + 1}")
+
+def make_images(cfg, script, outdir):
+    keyed = bool(os.environ.get("CF_ACCOUNT_ID") and os.environ.get("CF_API_TOKEN") or os.environ.get("PEXELS_API_KEY") or os.environ.get("PIXABAY_API_KEY") or os.environ.get("POLLINATIONS_API_KEY"))
+    seen = set(); scenes = script["scenes"]; paths = [os.path.join(outdir, f"img{i}.jpg") for i in range(len(scenes))]
+    def job(i):
+        open(paths[i], "wb").write(_one(cfg, i, scenes[i], seen)); print("image", i + 1, "/", len(scenes))
+    if keyed:
+        with ThreadPoolExecutor(3) as ex: list(ex.map(job, range(len(scenes))))
+    else:
+        for i in range(len(scenes)): job(i)
+    return paths
