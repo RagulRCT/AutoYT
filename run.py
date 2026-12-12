@@ -2,11 +2,14 @@ import argparse, json, os, sys, time, traceback, datetime
 from pipeline.util import ROOT, load_config, history, save_history, utc_now
 from pipeline import topics, script as scr, images, voice, edit, thumbnail
 
-def prep(cfg, language, category):
+def prep(cfg, language, topic):
+    import random
     if sys.platform != "darwin": cfg["fonts"] = cfg.get("fonts_linux", cfg["fonts"])
-    cfg["_lang"] = language; cfg["_category"] = category; cfg["_font"] = cfg["fonts"].get(language, "Arial Black")
-    v = cfg["voices"][language]; cfg["_voice"] = v["kids"] if category == "kids" and "kids" in v else v["default"]
-    suffix = cfg["styles"].get(category, ""); cfg["image_style"] = suffix
+    cfg["_category"] = topic["category"]; cfg["_lang"] = language; cfg["_font"] = cfg["fonts"].get(language, "Arial Black")
+    v = cfg["voices"][language]; cfg["_voice"] = v["kids"] if topic.get("kids") and "kids" in v else v["default"]
+    st = cfg["visual_styles"][topic["visual_style"]]; cfg["image_style"] = st["prompt"]; cfg["_pix_kind"] = st.get("pixabay", "photo"); cfg["_vkind"] = st.get("video", "film")
+    cfg["caption_highlight"] = random.choice(cfg.get("caption_palette", [cfg["caption_highlight"]]))
+    cfg["voice_rate"] = random.choice(cfg.get("voice_rates", [cfg["voice_rate"]]))
     return cfg
 
 def save_rec(hist, rec):
@@ -32,18 +35,18 @@ def main():
         from pipeline import upload
         rec = next(h for h in hist if h["run"] == a.upload_run); d = os.path.join(ROOT, "runs", a.upload_run)
         meta = json.load(open(os.path.join(d, "meta.json")))
-        rec["youtube_id"] = upload.upload(cfg, meta["script"], os.path.join(d, "final.mp4"), os.path.join(d, "thumb.jpg"), rec.get("category") == "kids", rec.get("language", "English"))
+        rec["youtube_id"] = upload.upload(cfg, meta["script"], os.path.join(d, "final.mp4"), os.path.join(d, "thumb.jpg"), rec.get("kids", False), rec.get("language", "English"))
         rec.update(status="uploaded", uploaded_at=utc_now(), error=None); save_rec(hist, rec); print("uploaded https://youtu.be/" + rec["youtube_id"]); return
-    language = a.language or topics.weighted(cfg["language_weights"]); category = a.category or topics.weighted(cfg["category_weights"])
-    cfg = prep(cfg, language, category)
+    language = a.language or topics.weighted(cfg["language_weights"]); category = a.category
     run = datetime.datetime.now().strftime("%Y%m%d-%H%M%S"); d = os.path.join(ROOT, "runs", run); os.makedirs(d)
-    rec = {"run": run, "status": "running", "topic": None, "language": language, "category": category, "slot": a.slot, "started_at": utc_now()}
+    rec = {"run": run, "status": "running", "topic": None, "language": language, "category": category or "?", "slot": a.slot, "started_at": utc_now()}
     hist.append(rec); save_history(hist)
     try:
         t0 = time.time(); print(f"[1/6] topic  (language={language}, category={category})")
-        topic = {"topic": a.topic, "hook": "", "why_trending": ""} if a.topic else topics.pick_topic(cfg, hist[:-1], language, category)
-        rec["topic"] = topic["topic"]; save_rec(hist, rec); print("  ->", topic)
-        print("[2/6] script"); s = scr.write_script(cfg, topic, language, category)
+        topic = topics.manual_topic(cfg, hist[:-1], a.topic, category) if a.topic else topics.pick_topic(cfg, hist[:-1], language, category)
+        cfg = prep(cfg, language, topic); category = topic["category"]
+        rec.update(topic=topic["topic"], category=category, format=topic["format"], visual_style=topic["visual_style"], kids=topic["kids"]); save_rec(hist, rec); print("  ->", topic)
+        print("[2/6] script"); s = scr.write_script(cfg, topic, language)
         json.dump({"topic": topic, "script": s}, open(os.path.join(d, "meta.json"), "w"), indent=2, ensure_ascii=False)
         rec["title"] = s["title"]; save_rec(hist, rec)
         print("[3/6] images"); imgs = images.make_images(cfg, s, d)
@@ -54,7 +57,7 @@ def main():
         if cfg["upload_enabled"] and (cfg.get("auto_publish") or not cfg.get("review_before_upload")) and not a.no_upload:
             print("[6/6] upload"); from pipeline import upload
             try:
-                rec["youtube_id"] = upload.upload(cfg, s, mp4, os.path.join(d, "thumb.jpg"), category == "kids", language)
+                rec["youtube_id"] = upload.upload(cfg, s, mp4, os.path.join(d, "thumb.jpg"), topic["kids"], language)
                 rec.update(status="uploaded", uploaded_at=utc_now()); print("https://youtu.be/" + rec["youtube_id"])
             except Exception as e:
                 rec.update(status="upload_failed", error=str(e)); print("UPLOAD FAILED", e)

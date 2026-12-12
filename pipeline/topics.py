@@ -1,13 +1,25 @@
 import random, re, xml.etree.ElementTree as ET
 from .util import http, llm_json
 
-CATS = {
- "space": "space and astronomy: real missions, planets, black holes, scale comparisons, things that sound fake but are true",
- "kids": "kids aged 4-9 (MADE FOR KIDS): joyful animal/nature/science facts or a tiny moral story, simple words, a fun question to the child, nothing scary",
- "scifi": "real science behind sci-fi: time dilation, wormholes, AI, teleportation, future tech, 'could this really happen?'",
- "artifacts": "real ancient artifacts and archaeological mysteries that are well documented (e.g. Antikythera mechanism, Keeladi, Sutton Hoo, Baghdad battery debates) - only facts experts accept",
- "trending": "whatever is genuinely trending today, given a curiosity angle. NO politics, tragedies, crime, medical advice, or private individuals",
+# Open-ended: the LLM may pick ANY category; this pool is only inspiration (override with "category_pool" in config.json).
+FORMATS = {
+ "countdown": "Countdown: 'Top 5 ...' ranked from 5 to 1, each item more shocking than the last; #1 is the jaw-drop.",
+ "myth_vs_fact": "Myth vs Fact: state a belief everyone holds, slam it as wrong, reveal the surprising truth with proof.",
+ "what_if": "What If: pose a wild hypothetical, walk step by step through the real consequences, end on the creepiest/most amazing one.",
+ "mystery_story": "Mini mystery: tell it as a story - setup, the unexplained clue, the twist, what experts now believe.",
+ "scale_comparison": "Scale: compare the subject to things the viewer knows, with numbers, getting bigger/smaller each scene until the mind breaks.",
+ "quiz_challenge": "Quiz: ask a question the viewer will guess wrong, give a beat to think, reveal; invite them to comment their answer.",
+ "pov": "POV: speak as 'you' experiencing it moment by moment in second person, immersive and vivid.",
+ "one_fact_deep": "One shocking fact, drilled deeper each scene: what, how, why, so what, what it means for you.",
+ "rapid_fire": "Rapid fire: 6-7 lightning facts on one theme, each one sentence, relentless pace, best one last.",
+ "before_after": "Before vs After / Then vs Now: a dramatic transformation over time with striking numbers.",
+ "explain_like_five": "Explain it like I'm five: a hard idea made simple with one everyday analogy and a lightbulb ending.",
+ "secret_behind": "The hidden secret behind something familiar everyone uses/sees daily - the thing nobody told you.",
 }
+DEFAULT_POOL = ["space","black holes & physics","ancient artifacts & archaeology","history mysteries","animals & weird nature","ocean & deep sea","human body & brain",
+ "psychology & behavior","technology & AI","future inventions","engineering marvels","money & economics","food science","geography & maps","mythology & legends",
+ "India & Tamil heritage","dinosaurs & prehistoric life","optical illusions & puzzles","survival & extreme places","sports science","famous scientists","everyday science hacks",
+ "world records","sci-fi vs reality","weather & disasters (science only)","languages & words","architecture","music & sound science","kids fun facts & stories (made for kids)","trending right now"]
 
 def weighted(d):
     items = [(k, v) for k, v in d.items() if v > 0]
@@ -25,20 +37,44 @@ def trends(geo):
 def _tok(s): return set(re.findall(r"\w+", s.lower()))
 def _dup(t, done): return any(len(_tok(t) & _tok(d)) / max(1, len(_tok(t) | _tok(d))) > 0.5 for d in done)
 
-def pick_topic(cfg, hist, language, category):
-    done = [h["topic"] for h in hist if h.get("topic")][-120:]
+def pick_format(hist, want=None):
+    recent = [h.get("format") for h in hist if h.get("format")][-6:]
+    ok = [f for f in FORMATS if f not in recent] or list(FORMATS)
+    return want if want in FORMATS else random.choice(ok)
+
+def pick_style(cfg, hist, want=None):
+    recent = [h.get("visual_style") for h in hist if h.get("visual_style")][-3:]
+    names = list(cfg["visual_styles"]); ok = [n for n in names if n not in recent] or names
+    return want if want in cfg["visual_styles"] else random.choice(ok)
+
+def pick_topic(cfg, hist, language, category=None):
+    done = [h["topic"] for h in hist if h.get("topic")][-150:]
+    recent_cats = [h.get("category") for h in hist if h.get("category")][-10:]
+    pool = cfg.get("category_pool") or DEFAULT_POOL
     tr = trends(cfg["trends_geo"].get(language, "US"))
-    audience = ("Tamil-speaking viewers (Tamil Nadu, Sri Lanka, Singapore, Malaysia); local resonance is a bonus when natural (ISRO, Keeladi, Chola heritage...) but never at the cost of accuracy"
+    fmt = pick_format(hist); styles = list(cfg["visual_styles"])
+    audience = ("Tamil-speaking viewers (Tamil Nadu, Sri Lanka, Singapore, Malaysia); local resonance is a bonus when natural, never at the cost of accuracy"
                 if language == "Tamil" else "a global English-speaking audience")
-    prompt = (f"You are the head of content for a YouTube Shorts channel that gets millions of views. Category: {CATS[category]}.\nAudience: {audience}.\n"
-              f"Today's Google Trends (inspiration, use only if it fits naturally): {tr}\nAlready covered (never repeat or paraphrase): {done}\n\n"
-              "Brainstorm 10 candidate topics. Great Shorts topics: instantly visual, trigger a curiosity gap in the first 2 seconds, "
-              "one surprising verifiable fact with a number or comparison, make people say 'wait, WHAT?' and share it. "
-              "Score each honestly 1-10: curiosity (curiosity gap), visual (easy to illustrate with images), appeal (broad appeal), "
-              "money (RPM potential: advertiser-friendly, educated/high-income audience interest such as technology, science, engineering, economics, health-safe facts, history; avoid topics advertisers shun), "
-              "accuracy (how sure you are every claim is true and well documented; below 8 if shaky).\n"
-              'Return JSON: {"candidates":[{"topic":str,"hook":str,"curiosity":int,"visual":int,"appeal":int,"money":int,"accuracy":int,"why":str}]}')
+    scope = (f"Category is fixed to: {category}." if category else
+             f"Choose ANY category you judge will perform best right now - you are NOT limited to this inspiration list: {pool}. "
+             f"Avoid the categories used in the last videos: {recent_cats}; keep the channel varied.")
+    prompt = (f"You are the head of content for a YouTube Shorts channel that grows to millions of subscribers. {scope}\nAudience: {audience}.\n"
+              f"Google Trends today (use only if it fits naturally): {tr}\nAlready covered (never repeat or paraphrase): {done}\n"
+              f"Video format for this one (make the idea fit it): {fmt} = {FORMATS[fmt]}\n\n"
+              "Brainstorm 10 candidate topics. Great Shorts: instantly visual, a curiosity gap in the first 2 seconds, a surprising verifiable fact with a number or comparison, "
+              "'wait, WHAT?' + share-worthy, and makes the viewer want to SUBSCRIBE for more of the same (series potential). "
+              "No politics, tragedies, crime, medical advice, or real private individuals. "
+              "Score each 1-10: curiosity, visual (easy to illustrate), appeal (broad), money (advertiser-friendly, high-RPM audience), accuracy (how sure every claim is true; <8 if shaky).\n"
+              f'Return JSON: {{"candidates":[{{"topic":str,"category":str (short label),"kids":bool (true only if genuinely made for children aged 4-9),"hook":str,"visual_style":one of {styles},'
+              '"curiosity":int,"visual":int,"appeal":int,"money":int,"accuracy":int,"why":str}]}')
     c = llm_json(prompt)["candidates"]
     ok = [x for x in c if x.get("accuracy", 0) >= 8 and not _dup(x["topic"], done)] or [x for x in c if not _dup(x["topic"], done)] or c
     best = max(ok, key=lambda x: x["curiosity"] * 2 + x["visual"] + x["appeal"] + x.get("money", 5) + x["accuracy"])
-    return {"topic": best["topic"], "hook": best.get("hook", ""), "why_trending": best.get("why", ""), "scores": {k: best.get(k) for k in ("curiosity", "visual", "appeal", "money", "accuracy")}}
+    cat = (category or best.get("category") or "trending").strip().lower()
+    return {"topic": best["topic"], "hook": best.get("hook", ""), "why_trending": best.get("why", ""), "category": cat, "format": fmt,
+            "kids": bool(best.get("kids")) or "kids" in cat, "visual_style": pick_style(cfg, hist, best.get("visual_style")),
+            "scores": {k: best.get(k) for k in ("curiosity", "visual", "appeal", "money", "accuracy")}}
+
+def manual_topic(cfg, hist, text, category=None):
+    cat = (category or "trending").lower()
+    return {"topic": text, "hook": "", "why_trending": "", "category": cat, "format": pick_format(hist), "kids": "kids" in cat, "visual_style": pick_style(cfg, hist)}

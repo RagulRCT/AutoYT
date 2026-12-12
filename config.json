@@ -1,12 +1,5 @@
 {
-  "niche": "viral educational shorts: space, kids, sci-fi, real artifacts and trending curiosities",
-  "category_weights": {
-    "space": 28,
-    "scifi": 18,
-    "artifacts": 22,
-    "trending": 22,
-    "kids": 10
-  },
+  "niche": "open: the AI picks the best-performing category each time, with a varied format and look per video",
   "language_weights": {
     "Tamil": 60,
     "English": 20
@@ -35,13 +28,6 @@
   "fonts": {
     "Tamil": "Tamil Sangam MN",
     "English": "Arial Black"
-  },
-  "styles": {
-    "space": "cinematic space photography, dramatic lighting, ultra detailed, vivid colors",
-    "scifi": "cinematic sci-fi concept art, neon and volumetric light, ultra detailed",
-    "artifacts": "photorealistic museum photography of an ancient artifact, dramatic side lighting, dark background",
-    "kids": "cute colorful 3D cartoon illustration, soft lighting, friendly, child-friendly, bright pastel colors",
-    "trending": "vibrant cinematic digital illustration, dramatic lighting"
   },
   "image_model": "flux",
   "image_source": "mixed",
@@ -72,12 +58,66 @@
     "Tamil": "Noto Sans Tamil",
     "English": "DejaVu Sans"
   },
-  "pixabay_types": {
-    "kids": "vector",
-    "trending": "illustration",
-    "space": "photo",
-    "scifi": "illustration",
-    "artifacts": "photo"
+  "use_video": true,
+  "visual_styles": {
+    "cinematic photo": {
+      "prompt": "cinematic photography, dramatic lighting, ultra detailed, vivid colors",
+      "pixabay": "photo",
+      "video": "film"
+    },
+    "neon sci-fi": {
+      "prompt": "cinematic sci-fi concept art, neon and volumetric light, ultra detailed",
+      "pixabay": "illustration",
+      "video": "animation"
+    },
+    "museum macro": {
+      "prompt": "photorealistic museum macro photography, dramatic side lighting, dark background",
+      "pixabay": "photo",
+      "video": "film"
+    },
+    "cute 3D cartoon": {
+      "prompt": "cute colorful 3D cartoon illustration, soft lighting, friendly, bright pastel colors",
+      "pixabay": "vector",
+      "video": "animation"
+    },
+    "flat infographic": {
+      "prompt": "bold flat vector infographic illustration, clean shapes, high contrast colors",
+      "pixabay": "vector",
+      "video": "animation"
+    },
+    "comic book": {
+      "prompt": "dynamic comic book art, halftone dots, bold ink outlines, saturated colors",
+      "pixabay": "illustration",
+      "video": "animation"
+    },
+    "vintage documentary": {
+      "prompt": "vintage archival documentary photograph, film grain, warm tones",
+      "pixabay": "photo",
+      "video": "film"
+    },
+    "papercraft": {
+      "prompt": "layered papercraft diorama, soft shadows, handcrafted look, vibrant colors",
+      "pixabay": "illustration",
+      "video": "animation"
+    },
+    "watercolor": {
+      "prompt": "expressive watercolor illustration, flowing colors, textured paper",
+      "pixabay": "illustration",
+      "video": "animation"
+    }
   },
-  "use_video": true
+  "caption_palette": [
+    "FFD400",
+    "00E5FF",
+    "FF4D6D",
+    "7CFF6B",
+    "FF9F1C",
+    "C77DFF"
+  ],
+  "voice_rates": [
+    "-8%",
+    "-3%",
+    "+0%",
+    "+4%"
+  ]
 }

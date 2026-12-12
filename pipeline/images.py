@@ -101,8 +101,7 @@ def _one(cfg, i, sc, seen, outdir):
     abstract scenes try Pollinations -> Pixabay image. Whichever provider fails, the other is the fallback."""
     prompt = f"{sc['image_prompt']}, {cfg['image_style']}"
     q = sc.get("stock_query") or " ".join(sc["image_prompt"].split()[:4])
-    cat = cfg.get("_category", ""); kind = cfg.get("pixabay_types", {}).get(cat, "photo")
-    vkind = "animation" if cat in ("kids", "scifi") else "film"
+    kind = cfg.get("_pix_kind", "photo"); vkind = cfg.get("_vkind", "film")
     pix = bool(os.environ.get("PIXABAY_API_KEY")) and cfg.get("image_source", "mixed") in ("mixed", "pixabay", "stock")
     poll = ("img", lambda s: _pollinations(prompt, s, cfg["image_model"]))
     stock = []
