@@ -16,12 +16,33 @@
   },
   "voices": {
     "Tamil": {
-      "default": "ta-IN-ValluvarNeural",
-      "kids": "ta-IN-PallaviNeural"
+      "pool": [
+        "ta-IN-ValluvarNeural",
+        "ta-IN-PallaviNeural",
+        "ta-LK-KumarNeural",
+        "ta-MY-SuryaNeural",
+        "ta-SG-VenbaNeural"
+      ],
+      "kids": [
+        "ta-IN-PallaviNeural",
+        "ta-LK-SaranyaNeural",
+        "ta-MY-KaniNeural"
+      ]
     },
     "English": {
-      "default": "en-US-AndrewMultilingualNeural",
-      "kids": "en-US-AnaNeural"
+      "pool": [
+        "en-US-AndrewMultilingualNeural",
+        "en-US-BrianMultilingualNeural",
+        "en-GB-RyanNeural",
+        "en-US-GuyNeural",
+        "en-US-AvaMultilingualNeural",
+        "en-US-EmmaMultilingualNeural"
+      ],
+      "kids": [
+        "en-US-AnaNeural",
+        "en-US-JennyNeural",
+        "en-US-AvaMultilingualNeural"
+      ]
     }
   },
   "voice_rate": "-3%",

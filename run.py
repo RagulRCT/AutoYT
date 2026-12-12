@@ -2,11 +2,16 @@ import argparse, json, os, sys, time, traceback, datetime
 from pipeline.util import ROOT, load_config, history, save_history, utc_now
 from pipeline import topics, script as scr, images, voice, edit, thumbnail
 
-def prep(cfg, language, topic):
+def prep(cfg, language, topic, hist=()):
     import random
     if sys.platform != "darwin": cfg["fonts"] = cfg.get("fonts_linux", cfg["fonts"])
     cfg["_category"] = topic["category"]; cfg["_lang"] = language; cfg["_font"] = cfg["fonts"].get(language, "Arial Black")
-    v = cfg["voices"][language]; cfg["_voice"] = v["kids"] if topic.get("kids") and "kids" in v else v["default"]
+    v = cfg["voices"][language]; pool = v["kids"] if topic.get("kids") else v["pool"]
+    last = [h.get("voice") for h in hist if h.get("voice")][-2:]
+    cfg["_voice"] = random.choice([x for x in pool if x not in last] or pool)
+    from pipeline.edit import CAP_STYLES
+    lastc = [h.get("caption_style") for h in hist if h.get("caption_style")][-2:]
+    cfg["_cap"] = random.choice([x for x in CAP_STYLES if x not in lastc] or list(CAP_STYLES))
     st = cfg["visual_styles"][topic["visual_style"]]; cfg["image_style"] = st["prompt"]; cfg["_pix_kind"] = st.get("pixabay", "photo"); cfg["_vkind"] = st.get("video", "film")
     cfg["caption_highlight"] = random.choice(cfg.get("caption_palette", [cfg["caption_highlight"]]))
     cfg["voice_rate"] = random.choice(cfg.get("voice_rates", [cfg["voice_rate"]]))
@@ -44,8 +49,8 @@ def main():
     try:
         t0 = time.time(); print(f"[1/6] topic  (language={language}, category={category})")
         topic = topics.manual_topic(cfg, hist[:-1], a.topic, category) if a.topic else topics.pick_topic(cfg, hist[:-1], language, category)
-        cfg = prep(cfg, language, topic); category = topic["category"]
-        rec.update(topic=topic["topic"], category=category, format=topic["format"], visual_style=topic["visual_style"], kids=topic["kids"]); save_rec(hist, rec); print("  ->", topic)
+        cfg = prep(cfg, language, topic, hist[:-1]); category = topic["category"]
+        rec.update(topic=topic["topic"], category=category, format=topic["format"], visual_style=topic["visual_style"], kids=topic["kids"], voice=cfg["_voice"], caption_style=cfg["_cap"]); save_rec(hist, rec); print("  ->", topic)
         print("[2/6] script"); s = scr.write_script(cfg, topic, language)
         json.dump({"topic": topic, "script": s}, open(os.path.join(d, "meta.json"), "w"), indent=2, ensure_ascii=False)
         rec["title"] = s["title"]; save_rec(hist, rec)

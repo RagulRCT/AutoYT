@@ -5,20 +5,34 @@ W, H, FPS = 1080, 1920, 30
 def _t(s): h = int(s // 3600); m = int(s % 3600 // 60); return f"{h}:{m:02d}:{s % 60:05.2f}"
 def _bgr(hexrgb): return hexrgb[4:6] + hexrgb[2:4] + hexrgb[0:2]
 
+# Caption presets: size, words per chunk, outline, box background, vertical margin, alignment, upper-case, highlight scale
+CAP_STYLES = {
+ "classic":  {"size": 92, "per": 3, "out": 7, "box": False, "mv": 520, "al": 2, "upper": True,  "scale": 115},
+ "boxed":    {"size": 76, "per": 3, "out": 0, "box": True,  "mv": 430, "al": 2, "upper": False, "scale": 108},
+ "pop":      {"size": 130, "per": 1, "out": 9, "box": False, "mv": 760, "al": 2, "upper": True,  "scale": 100},
+ "lower":    {"size": 70, "per": 4, "out": 5, "box": False, "mv": 250, "al": 2, "upper": False, "scale": 100},
+ "top":      {"size": 84, "per": 2, "out": 8, "box": False, "mv": 360, "al": 8, "upper": True,  "scale": 112},
+ "bigmiddle": {"size": 104, "per": 2, "out": 8, "box": False, "mv": 0, "al": 5, "upper": True, "scale": 118},
+}
+
 def make_ass(cfg, scenes, path):
+    st = CAP_STYLES[cfg.get("_cap", "classic")]; tamil = cfg.get("_lang") == "Tamil"
     hi, fg = _bgr(cfg["caption_highlight"]), _bgr(cfg["caption_color"])
-    font = cfg.get("_font", "Arial Black"); fsz = 80 if cfg.get("_lang") == "Tamil" else 92; per = 2 if cfg.get("_lang") == "Tamil" else 3
+    font = cfg.get("_font", "Arial Black"); fsz = int(st["size"] * (0.86 if tamil else 1)); per = min(st["per"], 2) if tamil else st["per"]
+    up = st["upper"] and not tamil
+    bs, back = (3, "&HB0000000") if st["box"] else (1, "&H80000000")
     out = [f"[Script Info]\nScriptType: v4.00+\nPlayResX: {W}\nPlayResY: {H}\n\n[V4+ Styles]\n"
            "Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding\n"
-           f"Style: Cap,{font},{fsz},&H00{fg},&H00{fg},&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,7,3,2,60,60,520,1\n\n"
+           f"Style: Cap,{font},{fsz},&H00{fg},&H00{fg},&H00000000,{back},-1,0,0,0,100,100,0,0,{bs},{14 if st['box'] else st['out']},3,{st['al']},60,60,{st['mv']},1\n\n"
            "[Events]\nFormat: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text"]
+    f = (lambda w: w.upper()) if up else (lambda w: w)
     for sc in scenes:
         ws = sc["words"]
         for i in range(0, len(ws), per):
             ch = ws[i:i + per]
             for k, w in enumerate(ch):
                 s = w["s"]; e = ch[k + 1]["s"] if k + 1 < len(ch) else max(w["e"], s + 0.2) + 0.05
-                txt = " ".join((f"{{\\c&H00{hi}&\\fscx115\\fscy115}}{x['w'].upper() if per == 3 else x['w']}{{\\r}}" if j == k else (x["w"].upper() if per == 3 else x["w"])) for j, x in enumerate(ch))
+                txt = " ".join((f"{{\\c&H00{hi}&\\fscx{st['scale']}\\fscy{st['scale']}}}{f(x['w'])}{{\\r}}" if j == k else f(x["w"])) for j, x in enumerate(ch))
                 out.append(f"Dialogue: 0,{_t(s)},{_t(e)},Cap,,0,0,0,,{{\\fad(0,0)}}{txt}")
     open(path, "w").write("\n".join(out) + "\n")
 
