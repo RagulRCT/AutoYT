@@ -237,5 +237,25 @@
     "render_sec": 470,
     "youtube_id": "X9b8MhmeDok",
     "uploaded_at": "2026-12-13T18:09:42+00:00"
+  },
+  {
+    "run": "20261213-210135",
+    "status": "uploaded",
+    "topic": "The Secret Pendulum Saving Taipei 101 from Earthquakes",
+    "language": "Tamil",
+    "category": "architecture",
+    "slot": null,
+    "started_at": "2026-12-13T21:01:35+00:00",
+    "format": "explain_like_five",
+    "visual_style": "cinematic photo",
+    "kids": false,
+    "voice": "ta-IN-PallaviNeural",
+    "caption_style": "pop",
+    "edit_style": "vignette|cut",
+    "title": "\u0ba4\u0bc8\u0baa\u0bc7 101 \u0b89\u0bb3\u0bcd\u0bb3\u0bc7 \u0b87\u0bb0\u0bc1\u0b95\u0bcd\u0b95\u0bc1\u0bae\u0bcd 660 \u0b9f\u0ba9\u0bcd \u0ba4\u0b99\u0bcd\u0b95 \u0ba8\u0bbf\u0bb1 \u0baa\u0ba8\u0bcd\u0ba4\u0bc1! \ud83c\udfe2\u26a1",
+    "seconds": 49.5,
+    "render_sec": 306,
+    "youtube_id": "20nIUbCYg58",
+    "uploaded_at": "2026-12-13T21:06:44+00:00"
   }
 ]
