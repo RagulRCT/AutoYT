@@ -217,5 +217,25 @@
     "render_sec": 662,
     "youtube_id": "Ol0Nkv3GPls",
     "uploaded_at": "2026-12-13T15:13:00+00:00"
+  },
+  {
+    "run": "20261213-180144",
+    "status": "uploaded",
+    "topic": "1956 IBM 1-Ton Hard Drive vs Modern 1TB MicroSD Card",
+    "language": "Tamil",
+    "category": "technology & ai",
+    "slot": null,
+    "started_at": "2026-12-13T18:01:44+00:00",
+    "format": "before_after",
+    "visual_style": "vintage documentary",
+    "kids": false,
+    "voice": "ta-LK-KumarNeural",
+    "caption_style": "classic",
+    "edit_style": "soft|wiperight",
+    "title": "1 \u0b9f\u0ba9\u0bcd Hard Drive vs \u0bb5\u0bbf\u0bb0\u0bb2\u0bcd \u0ba8\u0b95 MicroSD! \ud83e\udd2f",
+    "seconds": 44.4,
+    "render_sec": 470,
+    "youtube_id": "X9b8MhmeDok",
+    "uploaded_at": "2026-12-13T18:09:42+00:00"
   }
 ]
