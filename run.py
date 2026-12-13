@@ -33,18 +33,6 @@ def main():
     if a.print_refresh_token:
         from pipeline import upload; return print(upload.refresh_token())
     cfg = load_config(); hist = history()
-    if a.scheduled:  # cloud cron: respect the daily YouTube quota (resets midnight Pacific)
-        from pipeline.util import pt_date
-        n = sum(1 for h in hist if h.get("status") == "uploaded" and h.get("uploaded_at") and pt_date(h["uploaded_at"]) == pt_date())
-        if cfg.get("daily_upload_limit", 0) and n >= cfg["daily_upload_limit"]: print(f"quota reached ({n}), skipping"); return
-        # catch-up: cron fires often; post only if an IST slot is due (within catchup_minutes) and not yet filled
-        ist = datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30); due = None
-        for t in sorted(cfg["schedule_times"]):
-            hh, mm = map(int, t.split(":")); st_ = ist.replace(hour=hh, minute=mm, second=0, microsecond=0)
-            if 0 <= (ist - st_).total_seconds() <= cfg.get("catchup_minutes", 100) * 60: due = f"{st_.date()}|{t}"
-        if not due: print("no slot due, skipping"); return
-        if any(h.get("slot") == due and h.get("status") in ("running", "ready", "uploaded", "upload_failed") for h in hist): print(f"slot {due} already done, skipping"); return
-        a.slot = due; print("slot", due)
     if a.upload_run:
         from pipeline import upload
         rec = next(h for h in hist if h["run"] == a.upload_run); d = os.path.join(ROOT, "runs", a.upload_run)
