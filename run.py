@@ -9,7 +9,8 @@ def prep(cfg, language, topic, hist=()):
     v = cfg["voices"][language]; pool = v["kids"] if topic.get("kids") else v["pool"]
     last = [h.get("voice") for h in hist if h.get("voice")][-2:]
     cfg["_voice"] = random.choice([x for x in pool if x not in last] or pool)
-    from pipeline.edit import CAP_STYLES
+    from pipeline.edit import CAP_STYLES, pick_look
+    cfg["_look"] = pick_look(hist)
     lastc = [h.get("caption_style") for h in hist if h.get("caption_style")][-2:]
     cfg["_cap"] = random.choice([x for x in CAP_STYLES if x not in lastc] or list(CAP_STYLES))
     st = cfg["visual_styles"][topic["visual_style"]]; cfg["image_style"] = st["prompt"]; cfg["_pix_kind"] = st.get("pixabay", "photo"); cfg["_vkind"] = st.get("video", "film")
@@ -35,7 +36,7 @@ def main():
     if a.scheduled:  # cloud cron: respect the daily YouTube quota (resets midnight Pacific)
         from pipeline.util import pt_date
         n = sum(1 for h in hist if h.get("status") == "uploaded" and h.get("uploaded_at") and pt_date(h["uploaded_at"]) == pt_date())
-        if n >= cfg.get("daily_upload_limit", 6): print(f"quota reached ({n}), skipping"); return
+        if cfg.get("daily_upload_limit", 0) and n >= cfg["daily_upload_limit"]: print(f"quota reached ({n}), skipping"); return
         # catch-up: cron fires often; post only if an IST slot is due (within catchup_minutes) and not yet filled
         ist = datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30); due = None
         for t in sorted(cfg["schedule_times"]):
@@ -58,7 +59,7 @@ def main():
         t0 = time.time(); print(f"[1/6] topic  (language={language}, category={category})")
         topic = topics.manual_topic(cfg, hist[:-1], a.topic, category) if a.topic else topics.pick_topic(cfg, hist[:-1], language, category)
         cfg = prep(cfg, language, topic, hist[:-1]); category = topic["category"]
-        rec.update(topic=topic["topic"], category=category, format=topic["format"], visual_style=topic["visual_style"], kids=topic["kids"], voice=cfg["_voice"], caption_style=cfg["_cap"]); save_rec(hist, rec); print("  ->", topic)
+        rec.update(topic=topic["topic"], category=category, format=topic["format"], visual_style=topic["visual_style"], kids=topic["kids"], voice=cfg["_voice"], caption_style=cfg["_cap"], edit_style=cfg["_look"]["label"]); save_rec(hist, rec); print("  ->", topic)
         print("[2/6] script"); s = scr.write_script(cfg, topic, language)
         json.dump({"topic": topic, "script": s}, open(os.path.join(d, "meta.json"), "w"), indent=2, ensure_ascii=False)
         rec["title"] = s["title"]; save_rec(hist, rec)

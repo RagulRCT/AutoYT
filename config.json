@@ -58,7 +58,7 @@
   "privacy": "public",
   "upload_enabled": true,
   "auto_publish": true,
-  "daily_upload_limit": 6,
+  "daily_upload_limit": 0,
   "scheduler_enabled": true,
   "schedule_times": [
     "09:00",

@@ -36,25 +36,73 @@ def make_ass(cfg, scenes, path):
                 out.append(f"Dialogue: 0,{_t(s)},{_t(e)},Cap,,0,0,0,,{{\\fad(0,0)}}{txt}")
     open(path, "w").write("\n".join(out) + "\n")
 
+GRADES = {
+ "natural": "eq=saturation=1.1:contrast=1.04",
+ "warm": "eq=saturation=1.2:contrast=1.06,colorbalance=rs=.08:bs=-.08:rm=.05:bm=-.05",
+ "cool": "colorbalance=rs=-.06:bs=.1:bm=.05,eq=saturation=1.15:contrast=1.06",
+ "teal_orange": "colorbalance=rs=-.08:gs=-.02:bs=.1:rh=.12:bh=-.1,eq=saturation=1.25:contrast=1.08",
+ "punchy": "eq=saturation=1.45:contrast=1.15:gamma=0.95",
+ "film": "curves=preset=vintage,noise=alls=6:allf=t,eq=saturation=0.95",
+ "vignette": "eq=saturation=1.3:contrast=1.08,vignette=PI/5",
+ "soft": "eq=saturation=1.05:contrast=0.97:brightness=0.03",
+}
+TRANS = ["fade", "fadeblack", "wipeleft", "wiperight", "slideleft", "slideright", "slideup", "slidedown", "circleopen", "dissolve", "smoothleft", "smoothright", "radial", "vertopen", "horzopen"]
+MOTIONS = ["zin", "zout", "panl", "panr", "panu", "pand", "zin_tl"]
+
+def pick_look(hist=()):
+    """Random edit look per video: colour grade, transition style (cut / one repeated / mixed), Ken Burns motions, flips."""
+    import random
+    last = [(h.get("edit_style") or "").split("|")[0] for h in hist][-2:]
+    grade = random.choice([g for g in GRADES if g not in last] or list(GRADES))
+    mode = random.choice(["cut", "one", "mixed", "mixed"])
+    trans = [random.choice(TRANS)] if mode == "one" else None
+    return {"grade": grade, "mode": mode, "trans": trans, "td": round(random.uniform(0.22, 0.4), 2), "speed": random.uniform(0.0005, 0.0011),
+            "flip": random.random() < 0.3, "label": f"{grade}|{mode if mode != 'one' else trans[0]}"}
+
+def _motion(kind, n, speed):
+    cx, cy = "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"
+    if kind == "zin": return f"min(zoom+{speed:.5f},1.2)", cx, cy
+    if kind == "zout": return f"if(eq(on,0),1.2,max(zoom-{speed:.5f},1.0))", cx, cy
+    if kind == "zin_tl": return f"min(zoom+{speed:.5f},1.2)", "0", "0"
+    if kind == "panl": return "1.14", f"(iw-iw/zoom)*(1-on/{n})", cy
+    if kind == "panr": return "1.14", f"(iw-iw/zoom)*on/{n}", cy
+    if kind == "panu": return "1.14", cx, f"(ih-ih/zoom)*(1-on/{n})"
+    return "1.14", cx, f"(ih-ih/zoom)*on/{n}"
+
 def render(cfg, images, scenes, total, wav, outdir, out_mp4):
+    import random
+    look = cfg.get("_look") or pick_look()
     ass = os.path.join(outdir, "caps.ass"); make_ass(cfg, scenes, ass)
     inputs, filt = [], []
     ends = [s["end"] + 0.18 for s in scenes]; starts = [0.0] + ends[:-1]
+    cut = look["mode"] == "cut"; td = look["td"]; N = len(images)
+    durs = [ends[i] - starts[i] for i in range(N)]
+    flip = ",hflip" if look["flip"] else ""
     for i, img in enumerate(images):
-        d = ends[i] - starts[i]; n = int(round(d * FPS))
+        dd = durs[i] + (0 if cut else td); n = int(round(dd * FPS))
         vid = os.path.join(outdir, f"vid{i}.mp4")
+        tail = f",fps={FPS},settb=1/{FPS},format=yuv420p"
         if os.path.exists(vid):   # stock video clip: loop/trim to the scene length, cover-crop to portrait
-            inputs += ["-stream_loop", "-1", "-t", f"{d:.3f}", "-i", vid]
-            filt.append(f"[{i}:v]fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,format=yuv420p[v{i}]"); continue
+            inputs += ["-stream_loop", "-1", "-t", f"{dd:.3f}", "-i", vid]
+            filt.append(f"[{i}:v]fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1{flip}{tail}[v{i}]"); continue
         inputs += ["-i", img]
-        z = "min(zoom+0.0007,1.18)" if i % 2 == 0 else "if(eq(on,0),1.18,max(zoom-0.0007,1.0))"
-        x = "iw/2-(iw/zoom/2)" + ("+on*0.6" if i % 3 == 1 else "-on*0.6" if i % 3 == 2 else "")
-        filt.append(f"[{i}:v]crop=iw:ih*0.93:0:0,scale=2160:3840:force_original_aspect_ratio=increase,crop=2160:3840,"
-                    f"zoompan=z='{z}':x='{x}':y='ih/2-(ih/zoom/2)':d={n}:s={W}x{H}:fps={FPS},setsar=1[v{i}]")
-    n_img = len(images)
-    filt.append("".join(f"[v{i}]" for i in range(n_img)) + f"concat=n={n_img}:v=1:a=0[cat]")
-    filt.append(f"[cat]eq=saturation=1.1:contrast=1.04,ass=caps.ass[outv]")
-    cmd = [FF, "-y", "-v", "error", *inputs, "-i", wav, "-filter_complex", ";".join(filt), "-map", "[outv]", "-map", f"{n_img}:a",
+        z, x, y = _motion(random.choice(MOTIONS), n, look["speed"])
+        filt.append(f"[{i}:v]crop=iw:ih*0.93:0:0,scale=2160:3840:force_original_aspect_ratio=increase,crop=2160:3840{flip},"
+                    f"zoompan=z='{z}':x='{x}':y='{y}':d={n}:s={W}x{H}:fps={FPS},setsar=1{tail}[v{i}]")
+    if cut or N == 1:
+        filt.append("".join(f"[v{i}]" for i in range(N)) + f"concat=n={N}:v=1:a=0[cat]")
+    else:
+        acc, off = "v0", 0.0
+        for k in range(1, N):
+            off += durs[k - 1]; t = look["trans"][0] if look["trans"] else random.choice(TRANS)
+            filt.append(f"[{acc}][v{k}]xfade=transition={t}:duration={td}:offset={off:.3f}[x{k}]"); acc = f"x{k}"
+        filt.append(f"[{acc}]null[cat]")
+    filt.append(f"[cat]{GRADES[look['grade']]},ass=caps.ass[outv]")
+    cmd = [FF, "-y", "-v", "error", *inputs, "-i", wav, "-filter_complex", ";".join(filt), "-map", "[outv]", "-map", f"{N}:a",
            "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-r", str(FPS), "-shortest", out_mp4]
-    subprocess.run(cmd, cwd=outdir, check=True)
+    try: subprocess.run(cmd, cwd=outdir, check=True)
+    except subprocess.CalledProcessError:   # safety net: fancy look failed -> re-render with plain cuts + natural grade
+        if look["mode"] == "cut" and look["grade"] == "natural": raise
+        print("  edit look failed, retrying with plain cuts"); cfg["_look"] = {**look, "mode": "cut", "trans": None, "grade": "natural", "label": "natural|cut(fallback)"}
+        return render(cfg, images, scenes, total, wav, outdir, out_mp4)
     return out_mp4

@@ -63,7 +63,7 @@ def tick():
         age = (now - due).total_seconds() / 60
         if age < 0 or age > c.get("catchup_minutes", 100): continue
         if sl is None:
-            if uploads_today() + sum(1 for j in queued if j["kind"] == "gen") + (1 if cur["job"] and cur["job"]["kind"] == "gen" else 0) >= c.get("daily_upload_limit", 6):
+            if uploads_today() + sum(1 for j in queued if j["kind"] == "gen") + (1 if cur["job"] and cur["job"]["kind"] == "gen" else 0) >= (c.get("daily_upload_limit", 0) or 10**9):
                 st["slots"][key] = {"status": "quota_skipped"}; save_state(st); continue
             st["slots"][key] = {"status": "queued", "queued_at": time.time(), "attempts": 1}; save_state(st)
             enqueue({"kind": "gen", "slot": key}); 
@@ -92,7 +92,7 @@ def schedule_view():
         slots.append({"time": t, "key": key, "status": status, "in_sec": int((due - now).total_seconds()), "language": rec.get("language"), "category": rec.get("category"),
                       "topic": rec.get("topic"), "title": rec.get("title"), "youtube_id": rec.get("youtube_id"), "run": rec.get("run"), "error": rec.get("error"), "attempts": sl.get("attempts")})
     tok = os.path.join(ROOT, "token.json")
-    return {"enabled": st.get("enabled", True) and c.get("scheduler_enabled", True), "slots": slots, "uploads_today": uploads_today(), "limit": c.get("daily_upload_limit", 6),
+    return {"enabled": st.get("enabled", True) and c.get("scheduler_enabled", True), "slots": slots, "uploads_today": uploads_today(), "limit": c.get("daily_upload_limit", 0) or len(c.get("schedule_times", [])),
             "queue": [{"kind": j["kind"], "slot": j.get("slot"), "topic": j.get("topic"), "language": j.get("language"), "category": j.get("category")} for j in queued],
             "current": cur["job"], "running": bool(cur["proc"]), "log": cur["log"][-5000:],
             "token_age_days": round((time.time() - os.path.getmtime(tok)) / 86400, 1) if os.path.exists(tok) else None,
