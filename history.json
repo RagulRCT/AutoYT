@@ -137,5 +137,25 @@
     "render_sec": 207,
     "youtube_id": "nqZwnbsVl3o",
     "uploaded_at": "2026-12-12T14:33:53+00:00"
+  },
+  {
+    "run": "20261213-074352",
+    "status": "uploaded",
+    "topic": "The Antikythera Mechanism: The 2,000-Year-Old Analog Computer",
+    "language": "Tamil",
+    "category": "ancient artifacts & archaeology",
+    "slot": "2026-12-13|13:00",
+    "started_at": "2026-12-13T07:43:52+00:00",
+    "format": "mystery_story",
+    "visual_style": "museum macro",
+    "kids": false,
+    "voice": "ta-IN-ValluvarNeural",
+    "caption_style": "lower",
+    "edit_style": "vignette|mixed",
+    "title": "2,000 \u0b86\u0ba3\u0bcd\u0b9f\u0bc1 \u0baa\u0bb4\u0bae\u0bc8\u0baf\u0bbe\u0ba9 \u0b85\u0ba9\u0bb2\u0bbe\u0b95\u0bcd \u0b95\u0bae\u0bcd\u0baa\u0bcd\u0baf\u0bc2\u0b9f\u0bcd\u0b9f\u0bb0\u0bcd! \u0b86\u0ba3\u0bcd\u0b9f\u0bbf\u0b95\u0bbf\u0ba4\u0bbf\u0bb0\u0bbe \u0bae\u0bb0\u0bcd\u0bae\u0bae\u0bcd",
+    "seconds": 66.8,
+    "render_sec": 426,
+    "youtube_id": "JyBOhRhKy5o",
+    "uploaded_at": "2026-12-13T07:50:59+00:00"
   }
 ]
