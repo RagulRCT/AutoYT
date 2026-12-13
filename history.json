@@ -157,5 +157,25 @@
     "render_sec": 426,
     "youtube_id": "JyBOhRhKy5o",
     "uploaded_at": "2026-12-13T07:50:59+00:00"
+  },
+  {
+    "run": "20261213-114032",
+    "status": "uploaded",
+    "topic": "The 80-Ton Vimana Stone of Thanjavur Brihadisvara Temple",
+    "language": "Tamil",
+    "category": "india & tamil heritage",
+    "slot": null,
+    "started_at": "2026-12-13T11:40:32+00:00",
+    "format": "scale_comparison",
+    "visual_style": "cinematic photo",
+    "kids": false,
+    "voice": "ta-IN-PallaviNeural",
+    "caption_style": "bigmiddle",
+    "edit_style": "soft|vertopen",
+    "title": "\u0ba4\u0b9e\u0bcd\u0b9a\u0bc8 \u0baa\u0bc6\u0bb0\u0bbf\u0baf \u0b95\u0bcb\u0baf\u0bbf\u0bb2\u0bcd \u0b89\u0b9a\u0bcd\u0b9a\u0bbf \u0b95\u0bb2\u0bcd\u0bb2\u0bc8 \u0b8e\u0baa\u0bcd\u0baa\u0b9f\u0bbf \u0b8f\u0bb1\u0bcd\u0bb1\u0bbf\u0ba9\u0bbe\u0bb0\u0bcd\u0b95\u0bb3\u0bcd?",
+    "seconds": 53.2,
+    "render_sec": 580,
+    "youtube_id": "EG9rKWaG-Ro",
+    "uploaded_at": "2026-12-13T11:50:17+00:00"
   }
 ]
