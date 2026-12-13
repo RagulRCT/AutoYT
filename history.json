@@ -177,5 +177,25 @@
     "render_sec": 580,
     "youtube_id": "EG9rKWaG-Ro",
     "uploaded_at": "2026-12-13T11:50:17+00:00"
+  },
+  {
+    "run": "20261213-120135",
+    "status": "uploaded",
+    "topic": "7 Deadliest Places on Earth Where Physics Goes Wrong",
+    "language": "English",
+    "category": "survival & extreme places",
+    "slot": null,
+    "started_at": "2026-12-13T12:01:35+00:00",
+    "format": "rapid_fire",
+    "visual_style": "cinematic photo",
+    "kids": false,
+    "voice": "en-US-GuyNeural",
+    "caption_style": "pop",
+    "edit_style": "natural|dissolve",
+    "title": "7 Deadliest Places That Push the Laws of Physics to Extremes",
+    "seconds": 44.5,
+    "render_sec": 222,
+    "youtube_id": "rywgxQ0aCHQ",
+    "uploaded_at": "2026-12-13T12:05:25+00:00"
   }
 ]
