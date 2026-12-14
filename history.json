@@ -382,5 +382,26 @@
     "render_sec": 589,
     "youtube_id": "QrgcbglH5zU",
     "uploaded_at": "2026-12-14T12:11:36+00:00"
+  },
+  {
+    "run": "20261214-145609",
+    "status": "uploaded",
+    "topic": "A Blue Whale Cannot Swallow Anything Larger Than a Grapefruit",
+    "language": "English",
+    "category": "ocean & deep sea",
+    "slot": null,
+    "started_at": "2026-12-14T14:56:09+00:00",
+    "format": "myth_vs_fact",
+    "visual_style": "cinematic photo",
+    "kids": false,
+    "voice": "en-US-BrianMultilingualNeural",
+    "caption_style": "head",
+    "edit_style": "cool|cut",
+    "template": "myth",
+    "title": "Can a Blue Whale Really Swallow You Whole?",
+    "seconds": 45.1,
+    "render_sec": 548,
+    "youtube_id": "qkzxN-aQYoQ",
+    "uploaded_at": "2026-12-14T15:05:21+00:00"
   }
 ]
