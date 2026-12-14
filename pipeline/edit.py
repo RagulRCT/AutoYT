@@ -12,6 +12,7 @@ CAP_STYLES = {
  "pop":      {"size": 130, "per": 1, "out": 9, "box": False, "mv": 760, "al": 2, "upper": True,  "scale": 100},
  "lower":    {"size": 70, "per": 4, "out": 5, "box": False, "mv": 250, "al": 2, "upper": False, "scale": 100},
  "top":      {"size": 84, "per": 2, "out": 8, "box": False, "mv": 360, "al": 8, "upper": True,  "scale": 112},
+ "head":     {"size": 60, "per": 4, "out": 0, "box": True,  "mv": 110, "al": 8, "upper": False, "scale": 106},   # top strip, used over templates
  "bigmiddle": {"size": 104, "per": 2, "out": 8, "box": False, "mv": 0, "al": 5, "upper": True, "scale": 118},
 }
 
@@ -69,40 +70,71 @@ def _motion(kind, n, speed):
     if kind == "panu": return "1.14", cx, f"(ih-ih/zoom)*(1-on/{n})"
     return "1.14", cx, f"(ih-ih/zoom)*on/{n}"
 
+def _audio(cfg, ends, total, vidx, nin):
+    """Voice + generated ambient music (ducked under the voice) + whoosh effects at scene changes. No downloads, no licences: all synthesised by ffmpeg.
+    Returns (extra input args, filter parts, output label)."""
+    import random
+    if not cfg.get("music", True) or cfg.get("_nomusic"): return [], [f"[{vidx}:a]anull[aout]"], "[aout]"
+    root = random.choice([110.0, 123.47, 130.81, 146.83, 164.81]); mode = random.choice([[1, 6 / 5, 3 / 2], [1, 5 / 4, 3 / 2], [1, 4 / 3, 3 / 2]])
+    bpm = random.choice([76, 84, 92, 100, 108]); beat = 60 / bpm; fr = [root * r for r in mode] + [root * 2]
+    pad = "+".join(f"0.09*sin(2*PI*{x:.2f}*t)" for x in fr)
+    pulse = f"0.45*sin(2*PI*{root / 2:.2f}*t)*exp(-7*mod(t,{beat:.3f}))"
+    hat = f"0.12*(random(0)-0.5)*exp(-30*mod(t+{beat / 2:.3f},{beat:.3f}))"
+    extra = ["-f", "lavfi", "-t", f"{total + 1:.2f}", "-i", f"aevalsrc=exprs='{pad}+{pulse}+{hat}':s=44100:c=mono"]
+    mus = nin; times = [e for e in ends[:-1]]; random.shuffle(times); times = sorted(times[:6]); K = len(times)
+    parts = [f"[{vidx}:a]asplit=2[vo][vsc]",
+             f"[{mus}:a]lowpass=f=2200,volume=0.22,afade=t=in:d=1.2,afade=t=out:st={max(total - 1.5, 0.1):.2f}:d=1.5[m]",
+             "[m][vsc]sidechaincompress=threshold=0.015:ratio=9:attack=10:release=400[duck]"]
+    labels = ["[vo]", "[duck]"]
+    if K:
+        extra += ["-f", "lavfi", "-t", "0.7", "-i", "anoisesrc=d=0.7:c=pink:r=44100:a=0.4"]; w = nin + 1
+        parts.append(f"[{w}:a]highpass=f=300,lowpass=f=7000,afade=t=in:d=0.25,afade=t=out:st=0.3:d=0.4,volume=0.5,asplit={K}" + "".join(f"[w{i}]" for i in range(K)))
+        for i, tt in enumerate(times):
+            ms = max(int((tt - 0.15) * 1000), 0); parts.append(f"[w{i}]adelay={ms}|{ms}[a{i}]"); labels.append(f"[a{i}]")
+    parts.append("".join(labels) + f"amix=inputs={len(labels)}:duration=first:normalize=0,alimiter=limit=0.95[aout]")
+    return extra, parts, "[aout]"
+
 def render(cfg, images, scenes, total, wav, outdir, out_mp4):
     import random
     look = cfg.get("_look") or pick_look()
     ass = os.path.join(outdir, "caps.ass"); make_ass(cfg, scenes, ass)
     inputs, filt = [], []
     ends = [s["end"] + 0.18 for s in scenes]; starts = [0.0] + ends[:-1]
-    cut = look["mode"] == "cut"; td = look["td"]; N = len(images)
-    durs = [ends[i] - starts[i] for i in range(N)]
-    flip = ",hflip" if look["flip"] else ""
-    for i, img in enumerate(images):
-        dd = durs[i] + (0 if cut else td); n = int(round(dd * FPS))
-        vid = os.path.join(outdir, f"vid{i}.mp4")
-        tail = f",fps={FPS},settb=1/{FPS},format=yuv420p"
-        if os.path.exists(vid):   # stock video clip: loop/trim to the scene length, cover-crop to portrait
-            inputs += ["-stream_loop", "-1", "-t", f"{dd:.3f}", "-i", vid]
-            filt.append(f"[{i}:v]fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1{flip}{tail}[v{i}]"); continue
-        inputs += ["-i", img]
-        z, x, y = _motion(random.choice(MOTIONS), n, look["speed"])
-        filt.append(f"[{i}:v]crop=iw:ih*0.93:0:0,scale=2160:3840:force_original_aspect_ratio=increase,crop=2160:3840{flip},"
-                    f"zoompan=z='{z}':x='{x}':y='{y}':d={n}:s={W}x{H}:fps={FPS},setsar=1{tail}[v{i}]")
-    if cut or N == 1:
-        filt.append("".join(f"[v{i}]" for i in range(N)) + f"concat=n={N}:v=1:a=0[cat]")
+    bg = os.path.join(outdir, "bg.mp4")
+    if os.path.exists(bg):   # template video: one pre-rendered animation, no per-scene images
+        inputs = ["-i", bg]; N = 1; look = {**look, "mode": "cut", "trans": None}
+        filt.append(f"[0:v]fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,format=yuv420p[cat]")
     else:
-        acc, off = "v0", 0.0
-        for k in range(1, N):
-            off += durs[k - 1]; t = look["trans"][0] if look["trans"] else random.choice(TRANS)
-            filt.append(f"[{acc}][v{k}]xfade=transition={t}:duration={td}:offset={off:.3f}[x{k}]"); acc = f"x{k}"
-        filt.append(f"[{acc}]null[cat]")
-    filt.append(f"[cat]{GRADES[look['grade']]},ass=caps.ass[outv]")
-    cmd = [FF, "-y", "-v", "error", *inputs, "-i", wav, "-filter_complex", ";".join(filt), "-map", "[outv]", "-map", f"{N}:a",
+        cut = look["mode"] == "cut"; td = look["td"]; N = len(images)
+        durs = [ends[i] - starts[i] for i in range(N)]
+        flip = ",hflip" if look["flip"] else ""
+        for i, img in enumerate(images):
+            dd = durs[i] + (0 if cut else td); n = int(round(dd * FPS))
+            vid = os.path.join(outdir, f"vid{i}.mp4")
+            tail = f",fps={FPS},settb=1/{FPS},format=yuv420p"
+            if os.path.exists(vid):   # stock video clip: loop/trim to the scene length, cover-crop to portrait
+                inputs += ["-stream_loop", "-1", "-t", f"{dd:.3f}", "-i", vid]
+                filt.append(f"[{i}:v]fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1{flip}{tail}[v{i}]"); continue
+            inputs += ["-i", img]
+            z, x, y = _motion(random.choice(MOTIONS), n, look["speed"])
+            filt.append(f"[{i}:v]crop=iw:ih*0.93:0:0,scale=2160:3840:force_original_aspect_ratio=increase,crop=2160:3840{flip},"
+                        f"zoompan=z='{z}':x='{x}':y='{y}':d={n}:s={W}x{H}:fps={FPS},setsar=1{tail}[v{i}]")
+        if cut or N == 1:
+            filt.append("".join(f"[v{i}]" for i in range(N)) + f"concat=n={N}:v=1:a=0[cat]")
+        else:
+            acc, off = "v0", 0.0
+            for k in range(1, N):
+                off += durs[k - 1]; t = look["trans"][0] if look["trans"] else random.choice(TRANS)
+                filt.append(f"[{acc}][v{k}]xfade=transition={t}:duration={td}:offset={off:.3f}[x{k}]"); acc = f"x{k}"
+            filt.append(f"[{acc}]null[cat]")
+    filt.append(f"[cat]{GRADES[look['grade']] if not os.path.exists(bg) else 'null'},ass=caps.ass[outv]")
+    extra, aparts, alabel = _audio(cfg, ends, total, N, N + 1)
+    cmd = [FF, "-y", "-v", "error", *inputs, "-i", wav, *extra, "-filter_complex", ";".join(filt + aparts), "-map", "[outv]", "-map", alabel,
            "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-r", str(FPS), "-shortest", out_mp4]
     try: subprocess.run(cmd, cwd=outdir, check=True)
-    except subprocess.CalledProcessError:   # safety net: fancy look failed -> re-render with plain cuts + natural grade
-        if look["mode"] == "cut" and look["grade"] == "natural": raise
-        print("  edit look failed, retrying with plain cuts"); cfg["_look"] = {**look, "mode": "cut", "trans": None, "grade": "natural", "label": "natural|cut(fallback)"}
+    except subprocess.CalledProcessError:   # safety net: fancy look/audio failed -> re-render plain
+        if look["mode"] == "cut" and look["grade"] == "natural" and cfg.get("_nomusic"): raise
+        print("  edit look/audio failed, retrying plain"); cfg["_nomusic"] = True
+        cfg["_look"] = {**look, "mode": "cut", "trans": None, "grade": "natural", "label": "natural|cut(fallback)"}
         return render(cfg, images, scenes, total, wav, outdir, out_mp4)
     return out_mp4

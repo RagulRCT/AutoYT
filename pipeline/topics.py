@@ -8,6 +8,7 @@ FORMATS = {
  "what_if": "What If: pose a wild hypothetical, walk step by step through the real consequences, end on the creepiest/most amazing one.",
  "mystery_story": "Mini mystery: tell it as a story - setup, the unexplained clue, the twist, what experts now believe.",
  "scale_comparison": "Scale: compare the subject to things the viewer knows, with numbers, getting bigger/smaller each scene until the mind breaks.",
+ "versus": "Versus: two choices/habits compared over time with real numbers; show how the small difference compounds; end on a clear verdict.",
  "quiz_challenge": "Quiz: ask a question the viewer will guess wrong, give a beat to think, reveal; invite them to comment their answer.",
  "pov": "POV: speak as 'you' experiencing it moment by moment in second person, immersive and vivid.",
  "one_fact_deep": "One shocking fact, drilled deeper each scene: what, how, why, so what, what it means for you.",
@@ -47,12 +48,12 @@ def pick_style(cfg, hist, want=None):
     names = list(cfg["visual_styles"]); ok = [n for n in names if n not in recent] or names
     return want if want in cfg["visual_styles"] else random.choice(ok)
 
-def pick_topic(cfg, hist, language, category=None):
+def pick_topic(cfg, hist, language, category=None, want_fmt=None):
     done = [h["topic"] for h in hist if h.get("topic")][-150:]
     recent_cats = [h.get("category") for h in hist if h.get("category")][-10:]
     pool = cfg.get("category_pool") or DEFAULT_POOL
     tr = trends(cfg["trends_geo"].get(language, "US"))
-    fmt = pick_format(hist); styles = list(cfg["visual_styles"])
+    fmt = pick_format(hist, want_fmt); styles = list(cfg["visual_styles"])
     audience = ("Tamil-speaking viewers (Tamil Nadu, Sri Lanka, Singapore, Malaysia); local resonance is a bonus when natural, never at the cost of accuracy"
                 if language == "Tamil" else "a global English-speaking audience")
     scope = (f"Category is fixed to: {category}." if category else

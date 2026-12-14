@@ -8,7 +8,7 @@ LANG = {
 SCHEMA = ('{"title": str (<=70 chars, in the video language, curiosity-driven, never a lie), "thumb_text": str (MAX 4 words in the video language: a number, a shocking word or a burning question, e.g. "WHY IT VANISHED?"; never a full sentence), '
           '"description": str (2 lines + 3 hashtags), "tags": [str], "scenes": [{"narration": str, "image_prompt": str (ENGLISH, vivid, concrete, no text, no real faces), "media": "stock" or "generated" ("stock" = real, searchable things like galaxies, animals, cities, lab, ancient objects; "generated" = abstract/impossible/specific scenes), "stock_query": str (2-3 plain English keywords for a stock-photo search, e.g. "galaxy stars")}]}')
 
-def write_script(cfg, topic, language):
+def write_script(cfg, topic, language, visual=None):
     category = topic['category']
     n = cfg["scenes"]; words = int(cfg["duration_target_sec"] * cfg["words_per_sec"][language])
     kids = "Made for kids aged 4-9: joyful, simple words, include one fun question to the child, nothing scary.\n" if topic.get("kids") else ""
@@ -23,10 +23,11 @@ def write_script(cfg, topic, language):
               "5. Final scene delivers the payoff AND echoes the hook so the loop invites a replay; end with a short, SPECIFIC subscribe reason tied to this video (e.g. promise the next mind-blowing one on the same theme), never a generic 'like and subscribe'; vary the wording every video.\n"
               "5b. Make it unique: unexpected angle, distinctive voice, no stock phrases like 'Did you know' or 'Let's dive in'.\n"
               "6. Only verifiable facts; if a number is uncertain say 'about' or leave it out.\n"
-              f"Return JSON: {SCHEMA}")
+              + (f"7. The screen shows an animation driven by this DATA: {visual}. Narrate it IN ORDER, one beat per scene (scene 1 hook, then walk through the data, last scene = verdict + replay hook). Use these exact names and numbers; invent no other figures.\n" if visual else "")
+              + f"Return JSON: {SCHEMA}")
     s = llm_json(prompt)
     assert len(s["scenes"]) >= 4, "script too short"
-    return fact_check(topic, s, language)
+    return s if visual else fact_check(topic, s, language)
 
 def fact_check(topic, s, language):
     prompt = ("You are a strict fact-checker for a science channel. Check every factual claim in this script "

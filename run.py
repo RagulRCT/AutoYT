@@ -1,6 +1,6 @@
-import argparse, json, os, sys, time, traceback, datetime
+import random, argparse, json, os, sys, time, traceback, datetime
 from pipeline.util import ROOT, load_config, history, save_history, utc_now
-from pipeline import topics, script as scr, images, voice, edit, thumbnail
+from pipeline import templates, topics, script as scr, images, voice, edit, thumbnail
 
 def prep(cfg, language, topic, hist=()):
     import random
@@ -12,7 +12,7 @@ def prep(cfg, language, topic, hist=()):
     from pipeline.edit import CAP_STYLES, pick_look
     cfg["_look"] = pick_look(hist)
     lastc = [h.get("caption_style") for h in hist if h.get("caption_style")][-2:]
-    cfg["_cap"] = random.choice([x for x in CAP_STYLES if x not in lastc] or list(CAP_STYLES))
+    cfg["_cap"] = random.choice([x for x in CAP_STYLES if x != "head" and x not in lastc] or [x for x in CAP_STYLES if x != "head"])
     st = cfg["visual_styles"][topic["visual_style"]]; cfg["image_style"] = st["prompt"]; cfg["_pix_kind"] = st.get("pixabay", "photo"); cfg["_vkind"] = st.get("video", "film")
     cfg["caption_highlight"] = random.choice(cfg.get("caption_palette", [cfg["caption_highlight"]]))
     cfg["voice_rate"] = random.choice(cfg.get("voice_rates", [cfg["voice_rate"]]))
@@ -45,14 +45,30 @@ def main():
     hist.append(rec); save_history(hist)
     try:
         t0 = time.time(); print(f"[1/6] topic  (language={language}, category={category})")
-        topic = topics.manual_topic(cfg, hist[:-1], a.topic, category) if a.topic else topics.pick_topic(cfg, hist[:-1], language, category)
+        tkind = random.choice(list(templates.KINDS)) if random.random() < cfg.get("template_weight", 0.35) else None
+        topic = topics.manual_topic(cfg, hist[:-1], a.topic, category) if a.topic else topics.pick_topic(cfg, hist[:-1], language, category, templates.KINDS[tkind] if tkind else None)
+        tdata = None
+        if tkind:
+            try: tdata = templates.plan(tkind, topic); print("  template:", tkind, json.dumps(tdata)[:200])
+            except Exception as e: print("  template plan failed, normal video:", e); tkind = None
         cfg = prep(cfg, language, topic, hist[:-1]); category = topic["category"]
         rec.update(topic=topic["topic"], category=category, format=topic["format"], visual_style=topic["visual_style"], kids=topic["kids"], voice=cfg["_voice"], caption_style=cfg["_cap"], edit_style=cfg["_look"]["label"]); save_rec(hist, rec); print("  ->", topic)
-        print("[2/6] script"); s = scr.write_script(cfg, topic, language)
+        if tkind: cfg["_cap"] = "head"; rec["caption_style"] = "head"
+        rec["template"] = tkind
+        print("[2/6] script"); s = scr.write_script(cfg, topic, language, json.dumps(tdata) if tkind else None)
         json.dump({"topic": topic, "script": s}, open(os.path.join(d, "meta.json"), "w"), indent=2, ensure_ascii=False)
         rec["title"] = s["title"]; save_rec(hist, rec)
-        print("[3/6] images"); imgs = images.make_images(cfg, s, d)
+        imgs = None
+        if tkind: print("[3/6] template (no images needed)")
+        else: print("[3/6] images"); imgs = images.make_images(cfg, s, d)
         print("[4/6] voice"); wav, sc, total = voice.make_voice(cfg, s, d); print("  voice seconds", round(total, 1))
+        if tkind:
+            try:
+                templates.render(tkind, tdata, [x["start"] for x in sc], total, d); imgs = [os.path.join(d, "tframe.jpg")]
+            except Exception as e:
+                print("  template render failed, falling back to images:", e); traceback.print_exc(); tkind = None; rec["template"] = None; cfg["_cap"] = "classic"
+                if os.path.exists(os.path.join(d, "bg.mp4")): os.remove(os.path.join(d, "bg.mp4"))
+                imgs = images.make_images(cfg, s, d)
         print("[5/6] edit"); mp4 = edit.render(cfg, imgs, sc, total, wav, d, os.path.join(d, "final.mp4"))
         thumbnail.make(cfg, s, imgs, os.path.join(d, "thumb.jpg"), language)
         rec.update(status="ready", seconds=round(total, 1), render_sec=round(time.time() - t0)); save_rec(hist, rec)

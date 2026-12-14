@@ -2,7 +2,7 @@ import json, os, urllib.request, urllib.parse, urllib.error, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import shutil
 FF = (os.environ.get("FFMPEG") or shutil.which("ffmpeg") or
-      os.path.expanduser("~/Downloads/betta-short/node_modules/ffmpeg-static/ffmpeg"))  # fallback: npm i ffmpeg-static
+      os.path.expanduser("/tmp/fft/node_modules/ffmpeg-static/ffmpeg"))  # fallback: npm i ffmpeg-static
 def _load_env():
     f = os.path.join(ROOT, ".env")
     if os.path.exists(f):
