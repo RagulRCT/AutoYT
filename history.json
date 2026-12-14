@@ -447,5 +447,28 @@
     "render_sec": 367,
     "youtube_id": "ZWDyNP9HmbM",
     "uploaded_at": "2026-12-14T16:18:35+00:00"
+  },
+  {
+    "run": "20261214-200150",
+    "status": "uploaded",
+    "topic": "Inside a PSLV: The Rocket That Drops Satellites Into Orbit in Stages",
+    "language": "Tamil",
+    "category": "india_pride",
+    "slot": null,
+    "started_at": "2026-12-14T20:01:50+00:00",
+    "episode": 25,
+    "pillar": "india_pride",
+    "format": "inside_look",
+    "visual_style": "neon sci-fi",
+    "kids": false,
+    "voice": "ta-IN-ValluvarNeural",
+    "caption_style": "head",
+    "edit_style": "teal_orange|mixed",
+    "template": "explode",
+    "title": "\u0baa\u0bbf\u0b8e\u0bb8\u0bcd\u0b8e\u0bb2\u0bcd\u0bb5\u0bbf \u0b8f\u0ba9\u0bcd \u0ba4\u0ba9\u0bcd\u0ba9\u0bc8\u0ba4\u0bcd \u0ba4\u0bbe\u0ba9\u0bc7 \u0b95\u0bb4\u0bb1\u0bcd\u0bb1\u0bc1\u0b95\u0bbf\u0bb1\u0ba4\u0bc1?",
+    "seconds": 76.2,
+    "render_sec": 493,
+    "youtube_id": "ev0G8pzlAs4",
+    "uploaded_at": "2026-12-14T20:10:06+00:00"
   }
 ]
