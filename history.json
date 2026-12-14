@@ -298,5 +298,26 @@
     "render_sec": 213,
     "youtube_id": "uUG6M-YNvYE",
     "uploaded_at": "2026-12-14T07:07:48+00:00"
+  },
+  {
+    "run": "20261214-072457",
+    "status": "uploaded",
+    "topic": "Streaming in standard definition vs 4K: how much data does a year add up to?",
+    "language": "Tamil",
+    "category": "technology & ai",
+    "slot": null,
+    "started_at": "2026-12-14T07:24:57+00:00",
+    "format": "versus",
+    "visual_style": "neon sci-fi",
+    "kids": false,
+    "voice": "ta-IN-ValluvarNeural",
+    "caption_style": "head",
+    "edit_style": "warm|mixed",
+    "template": "versus",
+    "title": "SD vs 4K: \u0b92\u0bb0\u0bc1 \u0bb5\u0bb0\u0bc1\u0bb7\u0ba4\u0bcd\u0ba4\u0bc1\u0bb2 \u0b87\u0bb5\u0bcd\u0bb5\u0bb3\u0bb5\u0bc1 \u0b9f\u0bc7\u0b9f\u0bcd\u0b9f\u0bbe \u0b95\u0bbe\u0bb2\u0bbf\u0baf\u0bbe\u0b95\u0bc1\u0ba4\u0bbe?",
+    "seconds": 52.6,
+    "render_sec": 133,
+    "youtube_id": "suKgdDi0u10",
+    "uploaded_at": "2026-12-14T07:27:15+00:00"
   }
 ]
