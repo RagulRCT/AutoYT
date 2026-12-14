@@ -319,5 +319,26 @@
     "render_sec": 133,
     "youtube_id": "suKgdDi0u10",
     "uploaded_at": "2026-12-14T07:27:15+00:00"
+  },
+  {
+    "run": "20261214-075000",
+    "status": "uploaded",
+    "topic": "SIP in NVIDIA share",
+    "language": "English",
+    "category": "trending",
+    "slot": null,
+    "started_at": "2026-12-14T07:50:00+00:00",
+    "format": "myth_vs_fact",
+    "visual_style": "flat infographic",
+    "kids": false,
+    "voice": "en-US-AvaMultilingualNeural",
+    "caption_style": "bigmiddle",
+    "edit_style": "cool|mixed",
+    "template": null,
+    "title": "Is a Monthly NVIDIA SIP Financial Suicide?",
+    "seconds": 49.0,
+    "render_sec": 260,
+    "youtube_id": "Agl35lR3rCk",
+    "uploaded_at": "2026-12-14T07:54:24+00:00"
   }
 ]
