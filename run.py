@@ -45,7 +45,8 @@ def main():
     hist.append(rec); save_history(hist)
     try:
         t0 = time.time(); print(f"[1/6] topic  (language={language}, category={category})")
-        tkind = random.choice(list(templates.KINDS)) if random.random() < cfg.get("template_weight", 0.35) else None
+        recent_t = [h.get("template") for h in hist[:-1] if h.get("template")][-4:]
+        tkind = random.choice([k for k in templates.KINDS if k not in recent_t] or list(templates.KINDS)) if random.random() < cfg.get("template_weight", 0.5) else None
         topic = topics.manual_topic(cfg, hist[:-1], a.topic, category) if a.topic else topics.pick_topic(cfg, hist[:-1], language, category, templates.KINDS[tkind] if tkind else None)
         tdata = None
         if tkind:

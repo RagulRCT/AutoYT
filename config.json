@@ -1,8 +1,8 @@
 {
   "niche": "open: the AI picks the best-performing category each time, with a varied format and look per video",
   "language_weights": {
-    "Tamil": 60,
-    "English": 20
+    "Tamil": 50,
+    "English": 50
   },
   "trends_geo": {
     "Tamil": "IN",
@@ -141,6 +141,6 @@
     "+0%",
     "+4%"
   ],
-  "template_weight": 0.35,
+  "template_weight": 0.5,
   "music": true
 }

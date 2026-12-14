@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from .util import FF, llm_json
 
 W, H, FPS = 1080, 1920, 30
-KINDS = {"scale": "scale_comparison", "versus": "versus", "quiz": "quiz_challenge", "countdown": "countdown"}   # template -> script format
+KINDS = {"scale": "scale_comparison", "versus": "versus", "quiz": "quiz_challenge", "countdown": "countdown", "timeline": "timeline", "bignumber": "bignumber", "myth": "myth_vs_fact", "chain": "what_if", "donut": "breakdown"}   # template -> script format
 PALETTES = [  # (bg top, bg bottom, accent, accent2, text)
     ((12, 16, 40), (30, 10, 60), (255, 196, 0), (0, 214, 255), (255, 255, 255)),
     ((8, 30, 38), (4, 60, 70), (255, 99, 71), (120, 255, 190), (255, 255, 255)),
@@ -180,7 +180,111 @@ def f_countdown(data, pal, total, cues):
         return im
     return frame
 
-BUILD = {"scale": f_scale, "versus": f_versus, "quiz": f_quiz, "countdown": f_countdown}
+
+# ---------------------------------------------------------------- timeline
+def f_timeline(data, pal, total, cues):
+    bg0 = gradient(pal[0], pal[1]); ev = data["events"][:5]; n = len(ev)
+    def frame(t):
+        im = bg0.copy(); d = ImageDraw.Draw(im)
+        paragraph(d, W / 2, 290, data.get("title", "TIMELINE").upper()[:50], 56, pal[2], maxw=940, gap=1.1)
+        top, step = 520, min(250, 1250 // max(n, 1)); xl = 170
+        reach = top + (n - 1) * step * clamp((t - cues.at(1)) / max(cues.at(n) - cues.at(1) + .5, .5))
+        d.line((xl, top, xl, reach), fill=pal[3], width=10)
+        for k, e in enumerate(ev):
+            p = back((t - cues.at(1 + k)) / 0.5)
+            if p <= 0: continue
+            y = top + k * step; r = int(34 * clamp(p, .01, 1.1)); d.ellipse((xl - r, y - r, xl + r, y + r), fill=pal[2], outline=pal[0], width=6)
+            text(d, (xl + 70, y - 38), str(e.get("when", ""))[:14].upper(), 50, pal[2], anchor="lm")
+            paragraph_l(d, xl + 70, y + 8, str(e.get("what", ""))[:70], 38, pal[4], 760)
+        return im
+    return frame
+
+def paragraph_l(d, x, y, s, size, fill, maxw):
+    for ln in wrap(s, size, maxw)[:3]: text(d, (x, y), ln, size, fill, anchor="lm"); y += size * 1.2
+
+# ---------------------------------------------------------------- big number counter
+def f_bignumber(data, pal, total, cues):
+    bg0 = gradient(pal[0], pal[1]); val = float(data["value"]); facts = data.get("facts", [])[:3]
+    def frame(t):
+        im = bg0.copy(); d = ImageDraw.Draw(im)
+        paragraph(d, W / 2, 330, data.get("label", "").upper()[:60], 52, pal[4], maxw=940, gap=1.15)
+        pr = ease((t - 0.3) / max(cues.at(2) - 0.3, 1.5)); cur = val * pr
+        s = f"{cur:,.0f}" if val >= 100 else _num(round(cur, 1))
+        sz = min(260, int(980 / (0.62 * max(len(s), 3)))); jit = 1 + .04 * math.sin(t * 25) * (1 - pr)
+        text(d, (W / 2, 800), s, sz * jit, pal[2], stroke=4, stroke_fill=mix(pal[0], (0, 0, 0), .5))
+        if data.get("unit"): text(d, (W / 2, 800 + sz * .75), str(data["unit"]).upper()[:24], 46, pal[3])
+        for k, f in enumerate(facts):
+            p = back((t - cues.at(2 + k)) / 0.5)
+            if p <= 0: continue
+            y = 1160 + k * 190; x0 = 60 + (1 - clamp(p, 0, 1)) * 1000
+            d.rounded_rectangle((x0, y, x0 + W - 120, y + 160), radius=32, fill=mix(pal[0], (255, 255, 255), .14))
+            d.ellipse((x0 + 24, y + 50, x0 + 84, y + 110), fill=pal[2]); text(d, (x0 + 54, y + 80), k + 1, 36, pal[0])
+            paragraph_l(d, x0 + 110, y + 62 if len(str(f)) > 40 else y + 80, str(f)[:80], 36, pal[4], 800)
+        return im
+    return frame
+
+# ---------------------------------------------------------------- myth vs fact
+def f_myth(data, pal, total, cues):
+    bg0 = gradient(pal[0], pal[1]); red, green = (235, 60, 60), (40, 200, 100)
+    def frame(t):
+        im = bg0.copy(); d = ImageDraw.Draw(im)
+        pm = back(t / 0.5); d.rounded_rectangle((70, 300, W - 70, 880), radius=44, fill=mix(pal[0], (255, 255, 255), .12), outline=red, width=6)
+        pill(d, W / 2, 300, "MYTH", int(54 * clamp(pm, .01, 1.05)), red, (255, 255, 255))
+        paragraph(d, W / 2, 470, "\"" + str(data["myth"])[:110] + "\"", 52, pal[4], maxw=860, gap=1.2)
+        sx = clamp((t - cues.at(2)) / 0.4)
+        if sx > 0:
+            d.line((100, 600, 100 + (W - 200) * ease(sx), 560), fill=red, width=14)
+            if sx >= 1: text(d, (W / 2, 810), "WRONG", int(90 + 8 * math.sin(t * 8)), red, stroke=3, stroke_fill=(0, 0, 0))
+        pf = back((t - cues.at(3)) / 0.55)
+        if pf > 0:
+            x0 = 70 + (1 - clamp(pf, 0, 1)) * 1000; d.rounded_rectangle((x0, 960, x0 + W - 140, 1500), radius=44, fill=mix(pal[0], (255, 255, 255), .12), outline=green, width=6)
+            pill(d, x0 + (W - 140) / 2, 960, "FACT", 54, green, (255, 255, 255))
+            paragraph(d, x0 + (W - 140) / 2, 1130, str(data["fact"])[:120], 50, pal[4], maxw=860, gap=1.2)
+        if t > cues.at(4) and data.get("proof"): paragraph(d, W / 2, 1620, str(data["proof"])[:100], 40, pal[2], maxw=920, gap=1.2)
+        return im
+    return frame
+
+# ---------------------------------------------------------------- what-if chain
+def f_chain(data, pal, total, cues):
+    bg0 = gradient(pal[0], pal[1]); steps = data["steps"][:5]; n = len(steps)
+    def frame(t):
+        im = bg0.copy(); d = ImageDraw.Draw(im)
+        pill(d, W / 2, 290, "WHAT IF", 52, pal[2], pal[0]); paragraph(d, W / 2, 400, str(data.get("start", ""))[:80].upper(), 46, pal[4], maxw=940, gap=1.15)
+        gap = min(270, 1250 // n)
+        for k, st in enumerate(steps):
+            p = back((t - cues.at(1 + k)) / 0.5)
+            if p <= 0: continue
+            y = 560 + k * gap; last = k == n - 1; sc = clamp(p, 0, 1.0); hh = 170
+            if k: d.polygon([(W / 2 - 30, y - 62), (W / 2 + 30, y - 62), (W / 2, y - 22)], fill=pal[3])
+            w = (W - 140) * sc; d.rounded_rectangle((W / 2 - w / 2, y, W / 2 + w / 2, y + hh), radius=36, fill=pal[2] if last else mix(pal[0], (255, 255, 255), .16))
+            if sc > .8: paragraph(d, W / 2, y + hh / 2 - (22 if len(str(st)) > 34 else 0), str(st)[:70], 42, pal[0] if last else pal[4], maxw=860, gap=1.15)
+        return im
+    return frame
+
+# ---------------------------------------------------------------- donut (parts of a whole)
+def f_donut(data, pal, total, cues):
+    bg0 = gradient(pal[0], pal[1]); parts = data["parts"][:5]; tot = sum(float(x["value"]) for x in parts)
+    cols = [pal[2], pal[3], (120, 220, 120), (230, 120, 220), (240, 240, 240)]
+    def frame(t):
+        im = bg0.copy(); d = ImageDraw.Draw(im)
+        paragraph(d, W / 2, 300, data.get("title", "").upper()[:50], 54, pal[4], maxw=940, gap=1.15)
+        cx, cy, r = W / 2, 820, 360; sweep = 360 * ease((t - 0.5) / max(cues.at(2) - 0.5 + 2, 3)); a = -90.0
+        for i, x in enumerate(parts):
+            span = 360 * float(x["value"]) / tot; seg = max(0, min(span, sweep - (a + 90)))
+            if seg > .5: d.pieslice((cx - r, cy - r, cx + r, cy + r), a, a + seg, fill=cols[i])
+            a += span
+        d.ellipse((cx - 190, cy - 190, cx + 190, cy + 190), fill=pal[0])
+        big = max(parts, key=lambda x: float(x["value"])); text(d, (cx, cy - 20), f"{100 * float(big['value']) / tot:.0f}%", 110, pal[2]); text(d, (cx, cy + 70), str(big["name"])[:14].upper(), 34, pal[4])
+        for i, x in enumerate(parts):
+            p = back((t - cues.at(2 + i)) / 0.5)
+            if p <= 0: continue
+            y = 1290 + i * 110; x0 = 120 + (1 - clamp(p, 0, 1)) * 900
+            d.rounded_rectangle((x0, y, x0 + 70, y + 70), radius=18, fill=cols[i])
+            text(d, (x0 + 100, y + 35), str(x["name"])[:20].upper(), 44, pal[4], anchor="lm"); text(d, (W - 100 + (x0 - 120), y + 35), f"{100 * float(x['value']) / tot:.0f}%", 48, pal[2], anchor="rm")
+        return im
+    return frame
+
+BUILD = {"scale": f_scale, "versus": f_versus, "quiz": f_quiz, "countdown": f_countdown, "timeline": f_timeline, "bignumber": f_bignumber, "myth": f_myth, "chain": f_chain, "donut": f_donut}
 
 # ---------------------------------------------------------------- data planning (one small free-LLM call)
 HINT = {
@@ -188,6 +292,11 @@ HINT = {
  "versus": '{"a":{"label":"Posting daily","rate_per_day":1},"b":{"label":"Posting weekly","rate_per_day":0.143},"days":30,"unit":"posts","takeaway":"23 more chances to go viral"} - two habits/choices; rate_per_day is how many per day',
  "quiz": '{"question":"Which planet has the longest day?","options":["Mars","Venus","Jupiter","Mercury"],"answer":1,"fact":"A day on Venus lasts longer than its year."} - exactly 4 short options (max 22 chars), a surprising but verifiable answer',
  "countdown": '{"title":"Tallest animals","items":[{"name":"Camel","value":2.1,"unit":"m"},{"name":"Giraffe","value":5.5,"unit":"m"}]} - exactly 5 items ordered from #5 (least impressive) to #1 (most), each with a real numeric value in one unit',
+ "timeline": '{"title":"How the iPhone changed","events":[{"when":"2007","what":"First iPhone launches"},{"when":"2008","what":"App Store opens"}]} - exactly 4 or 5 REAL dated events in order, when = year or short date',
+ "bignumber": '{"label":"Heartbeats in an average lifetime","value":2500000000,"unit":"beats","facts":["Heart pumps about 7,500 litres a day","Never rests, not even once"]} - one real headline number plus exactly 3 short supporting facts',
+ "myth": '{"myth":"We only use 10% of our brains","fact":"Brain scans show we use virtually all of it","proof":"Even sleep lights up many regions"} - a widespread false belief, the true fact, one short proof line',
+ "chain": '{"start":"the Moon vanished tonight","steps":["Tides nearly vanish","Earth wobbles on its axis","Seasons go wild","Nights get far darker"]} - exactly 4 or 5 short cause-and-effect steps, last = most dramatic, scientifically sound',
+ "donut": '{"title":"What air is made of","parts":[{"name":"Nitrogen","value":78},{"name":"Oxygen","value":21},{"name":"Other","value":1}]} - 3 to 5 REAL shares of a whole, values as percent',
 }
 
 def plan(kind, topic):
@@ -198,6 +307,11 @@ def plan(kind, topic):
     if kind == "scale": d["items"] = sorted(d["items"], key=lambda i: float(i["value"]))[:3]; assert len(d["items"]) >= 2 and all(float(i["value"]) > 0 for i in d["items"])
     if kind == "countdown": assert len(d["items"]) >= 4 and all(float(i["value"]) > 0 for i in d["items"])
     if kind == "quiz": assert len(d["options"]) == 4 and 0 <= int(d["answer"]) < 4
+    if kind == "timeline": assert len(d["events"]) >= 3
+    if kind == "bignumber": float(d["value"]); assert d.get("facts")
+    if kind == "myth": assert d["myth"] and d["fact"]
+    if kind == "chain": assert len(d["steps"]) >= 3
+    if kind == "donut": assert len(d["parts"]) >= 2 and sum(float(x["value"]) for x in d["parts"]) > 0
     if kind == "versus": assert float(d["a"]["rate_per_day"]) != float(d["b"]["rate_per_day"])
     return d
 
