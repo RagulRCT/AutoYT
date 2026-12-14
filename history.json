@@ -361,5 +361,26 @@
     "render_sec": 250,
     "youtube_id": "7s7A-mjzdoY",
     "uploaded_at": "2026-12-14T08:05:57+00:00"
+  },
+  {
+    "run": "20261214-120143",
+    "status": "uploaded",
+    "topic": "The Year a Volcano Made Summer Disappear",
+    "language": "English",
+    "category": "weather & disasters (science only)",
+    "slot": null,
+    "started_at": "2026-12-14T12:01:43+00:00",
+    "format": "timeline",
+    "visual_style": "watercolor",
+    "kids": false,
+    "voice": "en-US-AndrewMultilingualNeural",
+    "caption_style": "head",
+    "edit_style": "punchy|mixed",
+    "template": "timeline",
+    "title": "How Tambora Stole Summer in 1816",
+    "seconds": 62.5,
+    "render_sec": 589,
+    "youtube_id": "QrgcbglH5zU",
+    "uploaded_at": "2026-12-14T12:11:36+00:00"
   }
 ]
