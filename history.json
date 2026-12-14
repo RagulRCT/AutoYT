@@ -424,5 +424,28 @@
     "render_sec": 341,
     "youtube_id": "QrHdBrnTuYI",
     "uploaded_at": "2026-12-14T16:07:28+00:00"
+  },
+  {
+    "run": "20261214-161223",
+    "status": "uploaded",
+    "topic": "How a Tiny GPS Clock Error Would Send You to the Wrong Street",
+    "language": "English",
+    "category": "trending",
+    "slot": null,
+    "started_at": "2026-12-14T16:12:23+00:00",
+    "episode": 24,
+    "pillar": null,
+    "format": "story_path",
+    "visual_style": "neon sci-fi",
+    "kids": false,
+    "voice": "en-US-AndrewMultilingualNeural",
+    "caption_style": "head",
+    "edit_style": "teal_orange|cut",
+    "template": "pan",
+    "title": "How a Tiny GPS Clock Error Could Send You Miles Off",
+    "seconds": 51.6,
+    "render_sec": 367,
+    "youtube_id": "ZWDyNP9HmbM",
+    "uploaded_at": "2026-12-14T16:18:35+00:00"
   }
 ]
