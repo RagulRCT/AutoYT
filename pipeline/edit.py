@@ -91,7 +91,7 @@ def _audio(cfg, ends, total, vidx, nin):
         parts.append(f"[{w}:a]highpass=f=300,lowpass=f=7000,afade=t=in:d=0.25,afade=t=out:st=0.3:d=0.4,volume=0.5,asplit={K}" + "".join(f"[w{i}]" for i in range(K)))
         for i, tt in enumerate(times):
             ms = max(int((tt - 0.15) * 1000), 0); parts.append(f"[w{i}]adelay={ms}|{ms}[a{i}]"); labels.append(f"[a{i}]")
-    parts.append("".join(labels) + f"amix=inputs={len(labels)}:duration=first:normalize=0,alimiter=limit=0.95[aout]")
+    parts.append("".join(labels) + f"amix=inputs={len(labels)}:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11,alimiter=limit=0.95[aout]")
     return extra, parts, "[aout]"
 
 def render(cfg, images, scenes, total, wav, outdir, out_mp4):
@@ -127,14 +127,19 @@ def render(cfg, images, scenes, total, wav, outdir, out_mp4):
                 off += durs[k - 1]; t = look["trans"][0] if look["trans"] else random.choice(TRANS)
                 filt.append(f"[{acc}][v{k}]xfade=transition={t}:duration={td}:offset={off:.3f}[x{k}]"); acc = f"x{k}"
             filt.append(f"[{acc}]null[cat]")
-    filt.append(f"[cat]{GRADES[look['grade']] if not os.path.exists(bg) else 'null'},ass=caps.ass[outv]")
+    cta = os.path.join(outdir, "cta.mov"); use_cta = os.path.exists(cta) and not cfg.get("_nocta") and total > 6
+    gr = GRADES[look['grade']] if not os.path.exists(bg) else 'null'
+    if use_cta:
+        inputs += ["-itsoffset", f"{total - 2.6:.2f}", "-i", cta]; ci = N; N += 1
+        filt.append(f"[cat]{gr},ass=caps.ass[pre];[pre][{ci}:v]overlay=0:1380:eof_action=pass:format=auto[outv]")
+    else: filt.append(f"[cat]{gr},ass=caps.ass[outv]")
     extra, aparts, alabel = _audio(cfg, ends, total, N, N + 1)
     cmd = [FF, "-y", "-v", "error", *inputs, "-i", wav, *extra, "-filter_complex", ";".join(filt + aparts), "-map", "[outv]", "-map", alabel,
            "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-r", str(FPS), "-shortest", out_mp4]
     try: subprocess.run(cmd, cwd=outdir, check=True)
     except subprocess.CalledProcessError:   # safety net: fancy look/audio failed -> re-render plain
-        if look["mode"] == "cut" and look["grade"] == "natural" and cfg.get("_nomusic"): raise
-        print("  edit look/audio failed, retrying plain"); cfg["_nomusic"] = True
+        if look["mode"] == "cut" and look["grade"] == "natural" and cfg.get("_nomusic") and cfg.get("_nocta"): raise
+        print("  edit look/audio failed, retrying plain"); cfg["_nomusic"] = True; cfg["_nocta"] = True
         cfg["_look"] = {**look, "mode": "cut", "trans": None, "grade": "natural", "label": "natural|cut(fallback)"}
         return render(cfg, images, scenes, total, wav, outdir, out_mp4)
     return out_mp4

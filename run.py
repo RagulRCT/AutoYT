@@ -70,6 +70,8 @@ def main():
                 print("  template render failed, falling back to images:", e); traceback.print_exc(); tkind = None; rec["template"] = None; cfg["_cap"] = "classic"
                 if os.path.exists(os.path.join(d, "bg.mp4")): os.remove(os.path.join(d, "bg.mp4"))
                 imgs = images.make_images(cfg, s, d)
+        try: templates.make_cta(d)
+        except Exception as e: print("  cta skipped:", e)
         print("[5/6] edit"); mp4 = edit.render(cfg, imgs, sc, total, wav, d, os.path.join(d, "final.mp4"))
         thumbnail.make(cfg, s, imgs, os.path.join(d, "thumb.jpg"), language)
         rec.update(status="ready", seconds=round(total, 1), render_sec=round(time.time() - t0)); save_rec(hist, rec)
