@@ -277,5 +277,26 @@
     "render_sec": 406,
     "youtube_id": "nBwJnfHWyI0",
     "uploaded_at": "2026-12-14T06:46:22+00:00"
+  },
+  {
+    "run": "20261214-070409",
+    "status": "uploaded",
+    "topic": "6 Hours vs 8 Hours of Sleep: The 10-Year Brain Aging Showdown",
+    "language": "English",
+    "category": "human body & brain",
+    "slot": null,
+    "started_at": "2026-12-14T07:04:09+00:00",
+    "format": "versus",
+    "visual_style": "cinematic photo",
+    "kids": false,
+    "voice": "en-GB-RyanNeural",
+    "caption_style": "head",
+    "edit_style": "punchy|cut",
+    "template": "versus",
+    "title": "6 Hours vs 8 Hours Sleep: The 10-Year Brain Trap",
+    "seconds": 41.7,
+    "render_sec": 213,
+    "youtube_id": "uUG6M-YNvYE",
+    "uploaded_at": "2026-12-14T07:07:48+00:00"
   }
 ]
