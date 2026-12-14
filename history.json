@@ -340,5 +340,26 @@
     "render_sec": 260,
     "youtube_id": "Agl35lR3rCk",
     "uploaded_at": "2026-12-14T07:54:24+00:00"
+  },
+  {
+    "run": "20261214-080139",
+    "status": "uploaded",
+    "topic": "Earth's Water Breakdown: The Tiny Drop We Actually Drink",
+    "language": "Tamil",
+    "category": "geography & maps",
+    "slot": null,
+    "started_at": "2026-12-14T08:01:39+00:00",
+    "format": "breakdown",
+    "visual_style": "flat infographic",
+    "kids": false,
+    "voice": "ta-SG-VenbaNeural",
+    "caption_style": "head",
+    "edit_style": "vignette|mixed",
+    "template": "donut",
+    "title": "\u0baa\u0bc2\u0bae\u0bbf\u0bb2 \u0ba8\u0bbe\u0bae \u0b95\u0bc1\u0b9f\u0bbf\u0b95\u0bcd\u0b95\u0bbf\u0bb1 \u0ba4\u0ba3\u0bcd\u0ba3\u0bc0\u0bb0\u0bcd \u0b87\u0bb5\u0bcd\u0bb5\u0bb3\u0bb5\u0bc1\u0ba4\u0bbe\u0ba9\u0bbe?",
+    "seconds": 41.4,
+    "render_sec": 250,
+    "youtube_id": "7s7A-mjzdoY",
+    "uploaded_at": "2026-12-14T08:05:57+00:00"
   }
 ]
