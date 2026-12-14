@@ -257,5 +257,25 @@
     "render_sec": 306,
     "youtube_id": "20nIUbCYg58",
     "uploaded_at": "2026-12-13T21:06:44+00:00"
+  },
+  {
+    "run": "20261214-063932",
+    "status": "uploaded",
+    "topic": "Time passes faster at your head than at your feet (Gravitational Time Dilation)",
+    "language": "Tamil",
+    "category": "black holes & physics",
+    "slot": null,
+    "started_at": "2026-12-14T06:39:32+00:00",
+    "format": "one_fact_deep",
+    "visual_style": "neon sci-fi",
+    "kids": false,
+    "voice": "ta-MY-SuryaNeural",
+    "caption_style": "bigmiddle",
+    "edit_style": "cool|mixed",
+    "title": "\u0b89\u0b99\u0bcd\u0b95 \u0bae\u0bc1\u0b95\u0ba4\u0bcd\u0ba4\u0bc1\u0b95\u0bcd\u0b95\u0bc1 \u0b95\u0bbe\u0bb2\u0bcd\u0b95\u0bb3\u0bc8 \u0bb5\u0bbf\u0b9f \u0bb5\u0baf\u0b9a\u0bbe\u0b95\u0bc1\u0ba4\u0bbe? Einstein \u0bb0\u0b95\u0b9a\u0bbf\u0baf\u0bae\u0bcd!",
+    "seconds": 45.8,
+    "render_sec": 406,
+    "youtube_id": "nBwJnfHWyI0",
+    "uploaded_at": "2026-12-14T06:46:22+00:00"
   }
 ]
