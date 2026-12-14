@@ -11,11 +11,15 @@ def prep(cfg, language, topic, hist=()):
     cfg["_voice"] = random.choice([x for x in pool if x not in last] or pool)
     from pipeline.edit import CAP_STYLES, pick_look
     cfg["_look"] = pick_look(hist)
+    if cfg.get("brand_fixed"):   # series identity: same voice, caption style and colour grade every episode; topic/template/footage/motion stay random
+        cfg["_voice"] = pool[0]; g = cfg.get("brand_grade", "teal_orange"); cfg["_look"] = {**cfg["_look"], "grade": g, "label": g + "|" + cfg["_look"]["label"].split("|", 1)[-1]}
     lastc = [h.get("caption_style") for h in hist if h.get("caption_style")][-2:]
-    cfg["_cap"] = random.choice([x for x in CAP_STYLES if x != "head" and x not in lastc] or [x for x in CAP_STYLES if x != "head"])
+    if cfg.get("brand_fixed"): cfg["_cap"] = cfg.get("brand_cap", "boxed")
+    else: cfg["_cap"] = random.choice([x for x in CAP_STYLES if x != "head" and x not in lastc] or [x for x in CAP_STYLES if x != "head"])
     st = cfg["visual_styles"][topic["visual_style"]]; cfg["image_style"] = st["prompt"]; cfg["_pix_kind"] = st.get("pixabay", "photo"); cfg["_vkind"] = st.get("video", "film")
-    cfg["caption_highlight"] = random.choice(cfg.get("caption_palette", [cfg["caption_highlight"]]))
-    cfg["voice_rate"] = random.choice(cfg.get("voice_rates", [cfg["voice_rate"]]))
+    if not cfg.get("brand_fixed"):
+        cfg["caption_highlight"] = random.choice(cfg.get("caption_palette", [cfg["caption_highlight"]]))
+        cfg["voice_rate"] = random.choice(cfg.get("voice_rates", [cfg["voice_rate"]]))
     return cfg
 
 def save_rec(hist, rec):
@@ -33,6 +37,9 @@ def main():
     if a.print_refresh_token:
         from pipeline import upload; return print(upload.refresh_token())
     cfg = load_config(); hist = history()
+    try:
+        from pipeline import analytics; analytics.refresh(hist)
+    except Exception as e: print("  analytics skipped:", str(e)[:100])
     if a.upload_run:
         from pipeline import upload
         rec = next(h for h in hist if h["run"] == a.upload_run); d = os.path.join(ROOT, "runs", a.upload_run)
@@ -46,14 +53,16 @@ def main():
     try:
         t0 = time.time(); print(f"[1/6] topic  (language={language}, category={category})")
         recent_t = [h.get("template") for h in hist[:-1] if h.get("template")][-4:]
-        tkind = random.choice([k for k in templates.KINDS if k not in recent_t] or list(templates.KINDS)) if random.random() < cfg.get("template_weight", 0.5) else None
+        from pipeline import analytics
+        cand = [k for k in templates.KINDS if k not in recent_t] or list(templates.KINDS)
+        tkind = random.choices(cand, [analytics.weight(hist[:-1], k) for k in cand])[0] if random.random() < cfg.get("template_weight", 0.5) else None
         topic = topics.manual_topic(cfg, hist[:-1], a.topic, category) if a.topic else topics.pick_topic(cfg, hist[:-1], language, category, templates.KINDS[tkind] if tkind else None)
         tdata = None
         if tkind:
             try: tdata = templates.plan(tkind, topic); print("  template:", tkind, json.dumps(tdata)[:200])
             except Exception as e: print("  template plan failed, normal video:", e); tkind = None
-        cfg = prep(cfg, language, topic, hist[:-1]); category = topic["category"]
-        rec.update(topic=topic["topic"], category=category, format=topic["format"], visual_style=topic["visual_style"], kids=topic["kids"], voice=cfg["_voice"], caption_style=cfg["_cap"], edit_style=cfg["_look"]["label"]); save_rec(hist, rec); print("  ->", topic)
+        cfg = prep(cfg, language, topic, hist[:-1]); cfg["_ep"] = sum(1 for h in hist[:-1] if h.get("status") in ("uploaded", "ready", "upload_failed")) + 1; rec["episode"] = cfg["_ep"]; category = topic["category"]
+        rec.update(pillar=topic.get("pillar"), topic=topic["topic"], category=category, format=topic["format"], visual_style=topic["visual_style"], kids=topic["kids"], voice=cfg["_voice"], caption_style=cfg["_cap"], edit_style=cfg["_look"]["label"]); save_rec(hist, rec); print("  ->", topic)
         if tkind: cfg["_cap"] = "head"; rec["caption_style"] = "head"
         rec["template"] = tkind
         print("[2/6] script"); s = scr.write_script(cfg, topic, language, json.dumps(tdata) if tkind else None)
@@ -70,8 +79,9 @@ def main():
                 print("  template render failed, falling back to images:", e); traceback.print_exc(); tkind = None; rec["template"] = None; cfg["_cap"] = "classic"
                 if os.path.exists(os.path.join(d, "bg.mp4")): os.remove(os.path.join(d, "bg.mp4"))
                 imgs = images.make_images(cfg, s, d)
-        try: templates.make_cta(d)
-        except Exception as e: print("  cta skipped:", e)
+        if cfg.get("cta"):
+            try: templates.make_cta(d)
+            except Exception as e: print("  cta skipped:", e)
         print("[5/6] edit"); mp4 = edit.render(cfg, imgs, sc, total, wav, d, os.path.join(d, "final.mp4"))
         thumbnail.make(cfg, s, imgs, os.path.join(d, "thumb.jpg"), language)
         rec.update(status="ready", seconds=round(total, 1), render_sec=round(time.time() - t0)); save_rec(hist, rec)

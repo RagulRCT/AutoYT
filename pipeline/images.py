@@ -38,6 +38,32 @@ def _pixabay_video(query, seed, kind="all"):
         if v.get(size, {}).get("url"): return _req(v[size]["url"], timeout=120)
     raise RuntimeError("no pixabay video url")
 
+def _nasa(query, seed):
+    """NASA Image and Video Library: public-domain real space photos. No key."""
+    r = json.loads(_req("https://images-api.nasa.gov/search?" + urllib.parse.urlencode({"q": query, "media_type": "image", "page_size": 20})))
+    items = [i for i in r["collection"]["items"] if i.get("links")]
+    if not items: raise RuntimeError("no nasa result")
+    href = items[seed % len(items)]["links"][0]["href"]
+    for suffix in ("~large.jpg", "~medium.jpg", "~thumb.jpg"):
+        try: return _req(href.replace("~thumb.jpg", suffix).replace(" ", "%20"))
+        except Exception: continue
+    raise RuntimeError("nasa download failed")
+
+def _commons(query, seed):
+    """Wikimedia Commons: only items whose licence says public domain / CC0."""
+    r = json.loads(_req("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode({
+        "action": "query", "generator": "search", "gsrsearch": "filetype:bitmap " + query, "gsrnamespace": 6, "gsrlimit": 25, "prop": "imageinfo",
+        "iiprop": "url|size|extmetadata", "iiurlwidth": 1200, "format": "json"})))
+    ok = []
+    for pg in (r.get("query", {}).get("pages", {}) or {}).values():
+        ii = (pg.get("imageinfo") or [{}])[0]; lic = (ii.get("extmetadata", {}).get("LicenseShortName", {}).get("value", "")).lower()
+        if ii.get("thumburl") and ("public domain" in lic or "cc0" in lic or lic == "pd") and ii.get("width", 0) >= 800: ok.append(ii["thumburl"])
+    if not ok: raise RuntimeError("no commons public-domain result")
+    return _req(ok[seed % len(ok)])
+
+_SPACE = ("space", "astronom", "universe", "planet", "cosmos", "physics", "black hole", "galax", "solar", "nasa")
+_REAL = _SPACE + ("history", "nature", "animal", "geograph", "science", "earth", "ancient", "engineer")
+
 def _hf(prompt, seed):
     return _req("https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell", json.dumps({"inputs": prompt[:1000], "parameters": {"seed": seed}}).encode(),
                 {"Authorization": "Bearer " + os.environ["HF_TOKEN"], "Content-Type": "application/json", "Accept": "image/jpeg"})
@@ -109,6 +135,10 @@ def _one(cfg, i, sc, seen, outdir):
         if cfg.get("use_video", True) and sc.get("media", "stock") != "generated": stock.append(("vid", lambda s: _pixabay_video(q, s, vkind)))
         stock.append(("img", lambda s: _pixabay(q, s, kind)))
     chain = ([poll] + stock[-1:]) if sc.get("media") == "generated" else (stock + [poll])
+    cat = (cfg.get("_category") or "").lower()
+    if cfg.get("real_footage", True) and sc.get("media", "stock") != "generated":   # real public-domain pictures first when the topic suits them
+        if any(k in cat or k in q.lower() for k in _REAL): chain.insert(0, ("img", lambda s: _commons(q, s)))
+        if any(k in cat or k in q.lower() for k in _SPACE): chain.insert(0, ("img", lambda s: _nasa(q, s)))
     if os.environ.get("GEMINI_API_KEY") and cfg.get("gemini_images"): chain.insert(0, ("img", lambda s: _gemini(prompt, s)))
     if os.environ.get("CF_ACCOUNT_ID") and os.environ.get("CF_API_TOKEN"): chain.insert(0, ("img", lambda s: _cloudflare(prompt, s)))
     for attempt in range(4):

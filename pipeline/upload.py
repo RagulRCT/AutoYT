@@ -3,7 +3,7 @@ NOTE: uploads from an un-audited API project are forced private by YouTube."""
 import json, os, urllib.parse, urllib.request, http.server, threading, webbrowser
 from .util import ROOT, http as _http
 SECRET, TOKEN = os.path.join(ROOT, "client_secret.json"), os.path.join(ROOT, "token.json")
-SCOPE = "https://www.googleapis.com/auth/youtube.upload"
+SCOPE = "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/yt-analytics.readonly"   # analytics scope = read-only stats; old tokens without it just skip the feedback loop
 
 def _client():
     if os.environ.get("GOOGLE_CLIENT_ID"):   # cloud (GitHub Actions secrets)

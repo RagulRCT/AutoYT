@@ -142,5 +142,33 @@
     "+4%"
   ],
   "template_weight": 0.5,
-  "music": true
+  "music": true,
+  "brand_fixed": true,
+  "brand_cap": "boxed",
+  "brand_grade": "teal_orange",
+  "cta": false,
+  "real_footage": true,
+  "series_name": "",
+  "pillars": {
+    "space_science": {
+      "weight": 3,
+      "hint": "space, planets, black holes, physics and mind-bending science, explained with real numbers"
+    },
+    "india_pride": {
+      "weight": 3,
+      "hint": "India and Tamil culture: ISRO and Indian science wins, ancient Indian engineering and temples, food science, Indian records and inventions - proud, verifiable, never political or religious debate"
+    },
+    "relatable": {
+      "weight": 3,
+      "hint": "relatable everyday life everyone feels: sleep, phone habits, money habits, brain tricks, why we do weird things - 'this is literally me' moments, backed by real science, no medical advice"
+    },
+    "kids": {
+      "weight": 1,
+      "hint": "made-for-kids (age 4-9): curious animals, colours, numbers, simple science experiments, joyful and safe"
+    },
+    "trending": {
+      "weight": 2,
+      "hint": "whatever is trending today (use the Google Trends list) turned into a safe, verifiable explainer; no politics, tragedies or crime"
+    }
+  }
 }

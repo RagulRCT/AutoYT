@@ -63,7 +63,13 @@ def pick_topic(cfg, hist, language, category=None, want_fmt=None):
     fmt = pick_format(hist, want_fmt); styles = list(cfg["visual_styles"])
     audience = ("Tamil-speaking viewers (Tamil Nadu, Sri Lanka, Singapore, Malaysia); local resonance is a bonus when natural, never at the cost of accuracy"
                 if language == "Tamil" else "a global English-speaking audience")
-    scope = (f"Category is fixed to: {category}." if category else
+    pillar = None; P = cfg.get("pillars")
+    if P and not category:   # content pillars: rotate a few themes so viewers binge one world, never the same pillar twice in a row
+        last = [h.get("pillar") for h in hist if h.get("pillar")][-2:]
+        names = [n for n in P if n not in last] or list(P); pillar = random.choices(names, [P[n].get("weight", 1) for n in names])[0]
+        category = pillar
+    scope = (f"Content pillar (stay STRICTLY inside it): {pillar} = {P[pillar]['hint']}. category label must start with '{pillar}'." if pillar else
+             f"Category is fixed to: {category}." if category else
              f"Choose ANY category you judge will perform best right now - you are NOT limited to this inspiration list: {pool}. "
              f"Avoid the categories used in the last videos: {recent_cats}; keep the channel varied.")
     prompt = (f"You are the head of content for a YouTube Shorts channel that grows to millions of subscribers. {scope}\nAudience: {audience}.\n"
@@ -80,7 +86,7 @@ def pick_topic(cfg, hist, language, category=None, want_fmt=None):
     best = max(ok, key=lambda x: x["curiosity"] * 2 + x["visual"] + x["appeal"] + x.get("money", 5) + x["accuracy"])
     cat = (category or best.get("category") or "trending").strip().lower()
     return {"topic": best["topic"], "hook": best.get("hook", ""), "why_trending": best.get("why", ""), "category": cat, "format": fmt,
-            "kids": bool(best.get("kids")) or "kids" in cat, "visual_style": pick_style(cfg, hist, best.get("visual_style")),
+            "pillar": pillar, "kids": bool(best.get("kids")) or pillar == "kids" or "kids" in cat, "visual_style": pick_style(cfg, hist, best.get("visual_style")),
             "scores": {k: best.get(k) for k in ("curiosity", "visual", "appeal", "money", "accuracy")}}
 
 def manual_topic(cfg, hist, text, category=None):

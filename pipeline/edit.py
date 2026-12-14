@@ -26,6 +26,9 @@ def make_ass(cfg, scenes, path):
            "Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding\n"
            f"Style: Cap,{font},{fsz},&H00{fg},&H00{fg},&H00000000,{back},-1,0,0,0,100,100,0,0,{bs},{14 if st['box'] else st['out']},3,{st['al']},60,60,{st['mv']},1\n\n"
            "[Events]\nFormat: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text"]
+    if cfg.get("_ep"):   # series episode badge, top-right, whole video
+        out[0] = out[0].replace("\n\n[Events]", "\nStyle: Badge,Arial Black,46,&H00FFFFFF,&H00FFFFFF,&H00000000,&HA0000000,-1,0,0,0,100,100,0,0,3,10,0,9,60,60,150,1\n\n[Events]")
+        out.append(f"Dialogue: 1,{_t(0)},{_t(scenes[-1]['end'] + 1)},Badge,,0,0,0,,#{cfg['_ep']}")
     f = (lambda w: w.upper()) if up else (lambda w: w)
     for sc in scenes:
         ws = sc["words"]
