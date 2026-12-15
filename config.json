@@ -170,5 +170,34 @@
       "weight": 2,
       "hint": "whatever is trending today (use the Google Trends list) turned into a safe, verifiable explainer; no politics, tragedies or crime"
     }
+  },
+  "long_weight": 0.5,
+  "long": {
+    "scenes": 22,
+    "duration_target_sec": 360,
+    "min_sec": 300,
+    "cap": "long",
+    "pillars": {
+      "science_explained": {
+        "weight": 3,
+        "hint": "a real science or space concept explained clearly from first principles, with worked examples and common misconceptions corrected"
+      },
+      "how_things_work": {
+        "weight": 3,
+        "hint": "how a familiar technology, machine, system or everyday thing really works, step by step, with practical takeaways"
+      },
+      "learn_skill": {
+        "weight": 2,
+        "hint": "evidence-based study, memory, productivity and thinking skills a viewer can apply today (no medical advice)"
+      },
+      "history_india": {
+        "weight": 2,
+        "hint": "a well-documented chapter of Indian or world history/innovation explained with cause and effect and what we can learn"
+      },
+      "money_basics": {
+        "weight": 2,
+        "hint": "general, non-advice personal-finance and economics fundamentals (compound interest, inflation, budgeting logic) with simple calculations"
+      }
+    }
   }
 }

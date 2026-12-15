@@ -92,3 +92,20 @@ def pick_topic(cfg, hist, language, category=None, want_fmt=None):
 def manual_topic(cfg, hist, text, category=None):
     cat = (category or "trending").lower()
     return {"topic": text, "hook": "", "why_trending": "", "category": cat, "format": pick_format(hist), "kids": "kids" in cat, "visual_style": pick_style(cfg, hist)}
+
+
+def pick_long_topic(cfg, hist, language, category=None):
+    """Long-form (5+ min, landscape): useful, real, evergreen explainers."""
+    done = [h["topic"] for h in hist if h.get("topic")][-150:]
+    P = cfg["long"]["pillars"]; last = [h.get("pillar") for h in hist if h.get("pillar")][-2:]
+    names = [n for n in P if n not in last] or list(P); pillar = random.choices(names, [P[n].get("weight", 1) for n in names])[0]
+    audience = ("Tamil-speaking viewers (Tamil Nadu, Sri Lanka, Singapore, Malaysia); local examples are a bonus" if language == "Tamil" else "a global English-speaking audience")
+    prompt = (f"You are the head of content for a respected educational YouTube channel. Pillar: {pillar} = {P[pillar]['hint']}.\nAudience: {audience}.\nAlready covered (never repeat): {done}\n"
+              "Brainstorm 8 topics for a 5-7 minute video that is genuinely USEFUL and evergreen: people search for it, it teaches something real step by step, and it can be explained accurately. "
+              "Title idea should be a clear promise ('How X really works', 'The simple math behind Y', 'Z mistakes to avoid'). No politics, tragedies, crime, medical/legal/investment advice, or private individuals. "
+              f'Return JSON: {{"candidates":[{{"topic":str,"category":str (short label),"hook":str,"search_demand":int (1-10),"usefulness":int (1-10),"accuracy":int (1-10, how sure every claim is true)}}]}}')
+    c = llm_json(prompt)["candidates"]
+    ok = [x for x in c if x.get("accuracy", 0) >= 8 and not _dup(x["topic"], done)] or [x for x in c if not _dup(x["topic"], done)] or c
+    best = max(ok, key=lambda x: x["search_demand"] + x["usefulness"] * 2 + x["accuracy"])
+    return {"topic": best["topic"], "hook": best.get("hook", ""), "why_trending": "", "category": (category or best.get("category") or pillar).lower(), "format": "long_explainer", "pillar": pillar,
+            "kids": False, "visual_style": pick_style(cfg, hist), "scores": {k: best.get(k) for k in ("search_demand", "usefulness", "accuracy")}}

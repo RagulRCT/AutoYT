@@ -40,15 +40,15 @@ def set_thumbnail(vid, jpg):
     req = urllib.request.Request(f'https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId={vid}', open(jpg, 'rb').read(), {'Authorization': f'Bearer {at}', 'Content-Type': 'image/jpeg'}, method='POST')
     urllib.request.urlopen(req, timeout=120).read()
 
-def upload(cfg, script, mp4, thumb=None, kids=False, language='English'):
-    meta = {"snippet": {"title": script["title"][:100], "description": script["description"] + "\n\n#Shorts", "tags": script["tags"] + cfg["tags_extra"], "categoryId": "27", "defaultAudioLanguage": "ta" if language == "Tamil" else "en", "defaultLanguage": "ta" if language == "Tamil" else "en"},
+def upload(cfg, script, mp4, thumb=None, kids=False, language='English', long=False):
+    meta = {"snippet": {"title": script["title"][:100], "description": script["description"] + ("" if long else "\n\n#Shorts"), "tags": script["tags"] + cfg["tags_extra"], "categoryId": "27", "defaultAudioLanguage": "ta" if language == "Tamil" else "en", "defaultLanguage": "ta" if language == "Tamil" else "en"},
             "status": {"privacyStatus": cfg["privacy"], "selfDeclaredMadeForKids": bool(kids), "containsSyntheticMedia": bool(cfg["ai_disclosure"])}}
     at = _access(); size = os.path.getsize(mp4)
     req = urllib.request.Request("https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status", json.dumps(meta).encode(),
         {"Authorization": f"Bearer {at}", "Content-Type": "application/json", "X-Upload-Content-Type": "video/mp4", "X-Upload-Content-Length": str(size)})
     loc = urllib.request.urlopen(req).headers["Location"]
     put = urllib.request.Request(loc, open(mp4, "rb").read(), {"Content-Type": "video/mp4"}, method="PUT")
-    vid = json.loads(urllib.request.urlopen(put, timeout=600).read())["id"]
+    vid = json.loads(urllib.request.urlopen(put, timeout=1800).read())["id"]
     if thumb and os.path.exists(thumb):
         try: set_thumbnail(vid, thumb)
         except Exception as e: print("thumbnail not set (channel must be phone-verified):", e)

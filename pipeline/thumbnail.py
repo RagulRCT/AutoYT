@@ -28,18 +28,20 @@ def make(cfg, script, imgs, out, language="English"):
     tamil = language == "Tamil"
     if not tamil: text = text.upper()
     layout = random.choice(["top", "bottom", "bottom"]); accent, tag = random.choice(ACCENTS)
+    if land: layout = random.choice(["top", "bottom"])
     _base(imgs[0], layout).save(os.path.join(d, "thumb_base.jpg"), quality=93)
     font = cfg["fonts"].get(language, "Arial Black"); words = text.split()[:5]
     lines = words or [text]
     longest = max(len(w) for w in lines)
-    size = {1: 260, 2: 220, 3: 190, 4: 165, 5: 145}[len(lines)]
-    size = int(min(size, 940 / ((0.95 if tamil else 0.74) * longest)))
+    land = W > H
+    size = ({1: 190, 2: 150, 3: 125, 4: 108, 5: 96} if land else {1: 260, 2: 220, 3: 190, 4: 165, 5: 145})[len(lines)]
+    size = int(min(size, (1150 if land else 940) / ((0.95 if tamil else 0.74) * longest)))
     last = lines[-1]; lines[-1] = r"{\c&H00" + _bgr(accent) + r"&}" + last
     body = r"\N".join(lines)
-    al, mv = (8, 300) if layout == "top" else (2, 400)
-    bar_y = 230 if layout == "top" else H - 370
+    al, mv = ((8, 70) if layout == "top" else (2, 90)) if land else ((8, 300) if layout == "top" else (2, 400))
+    bar_y = (30 if layout == "top" else H - 70) if land else (230 if layout == "top" else H - 370)
     tagtxt = (cfg.get("_category") or "").upper()[:18] if not tamil else ""
-    tag_y = H - 260 if layout == "top" else 90
+    tag_y = (H - 90 if layout == "top" else 24) if land else (H - 260 if layout == "top" else 90)
     ass = (f"[Script Info]\nScriptType: v4.00+\nPlayResX: {W}\nPlayResY: {H}\n\n[V4+ Styles]\n"
            "Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding\n"
            f"Style: T,{font},{size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,12,6,{al},50,50,{mv},1\n"

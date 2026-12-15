@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageStat
 from .util import UA
 
+LAND = False   # long-form: landscape media
 def _req(url, data=None, headers=None, timeout=150):
     return urllib.request.urlopen(urllib.request.Request(url, data, {"User-Agent": UA, **(headers or {})}), timeout=timeout).read()
 
@@ -22,8 +23,8 @@ def _pexels(query, seed):
     return _req(ph[seed % len(ph)]["src"]["portrait"])
 
 def _pixabay(query, seed, kind="photo"):
-    r = json.loads(_req("https://pixabay.com/api/?" + urllib.parse.urlencode({"key": os.environ["PIXABAY_API_KEY"], "q": query, "orientation": "vertical",
-                                                                              "image_type": kind, "per_page": 12, "safesearch": "true", "min_height": 1200})))
+    r = json.loads(_req("https://pixabay.com/api/?" + urllib.parse.urlencode({"key": os.environ["PIXABAY_API_KEY"], "q": query, "orientation": "horizontal" if LAND else "vertical",
+                                                                              "image_type": kind, "per_page": 12, "safesearch": "true", **({"min_width": 1600} if LAND else {"min_height": 1200})})))
     hits = r.get("hits") or []
     if not hits: raise RuntimeError("no pixabay result")
     return _req(hits[seed % len(hits)]["largeImageURL"])
@@ -94,7 +95,7 @@ def _pollinations(prompt, seed, model):
     with _poll_lock: return _pollinations_locked(prompt, seed, model)
 
 def _pollinations_locked(prompt, seed, model):
-    url = "https://image.pollinations.ai/prompt/" + urllib.parse.quote(prompt) + f"?width=1080&height=1920&nologo=true&model={model}&seed={seed}"
+    url = "https://image.pollinations.ai/prompt/" + urllib.parse.quote(prompt) + f"?width={1920 if LAND else 1080}&height={1080 if LAND else 1920}&nologo=true&model={model}&seed={seed}"
     h = {"Authorization": "Bearer " + os.environ["POLLINATIONS_API_KEY"]} if os.environ.get("POLLINATIONS_API_KEY") else {}
     for _ in range(6):
         try: return _req(url, headers=h)

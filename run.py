@@ -30,7 +30,7 @@ def save_rec(hist, rec):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--auth", action="store_true"); ap.add_argument("--topic"); ap.add_argument("--upload-run")
-    ap.add_argument("--language"); ap.add_argument("--category"); ap.add_argument("--slot"); ap.add_argument("--no-upload", action="store_true"); ap.add_argument("--scheduled", action="store_true"); ap.add_argument("--print-refresh-token", action="store_true")
+    ap.add_argument("--language"); ap.add_argument("--category"); ap.add_argument("--slot"); ap.add_argument("--kind", choices=["short", "long"]); ap.add_argument("--no-upload", action="store_true"); ap.add_argument("--scheduled", action="store_true"); ap.add_argument("--print-refresh-token", action="store_true")
     a = ap.parse_args()
     if a.auth:
         from pipeline import upload; return upload.authorize()
@@ -44,28 +44,33 @@ def main():
         from pipeline import upload
         rec = next(h for h in hist if h["run"] == a.upload_run); d = os.path.join(ROOT, "runs", a.upload_run)
         meta = json.load(open(os.path.join(d, "meta.json")))
-        rec["youtube_id"] = upload.upload(cfg, meta["script"], os.path.join(d, "final.mp4"), os.path.join(d, "thumb.jpg"), rec.get("kids", False), rec.get("language", "English"))
+        rec["youtube_id"] = upload.upload(cfg, meta["script"], os.path.join(d, "final.mp4"), os.path.join(d, "thumb.jpg"), rec.get("kids", False), rec.get("language", "English"), rec.get("kind") == "long")
         rec.update(status="uploaded", uploaded_at=utc_now(), error=None); save_rec(hist, rec); print("uploaded https://youtu.be/" + rec["youtube_id"]); return
     language = a.language or topics.weighted(cfg["language_weights"]); category = a.category
+    is_long = (a.kind == "long") if a.kind else random.random() < cfg.get("long_weight", 0.5)
+    if is_long:
+        edit.set_size(1920, 1080, 24); thumbnail.W, thumbnail.H = 1280, 720; images.LAND = True; cfg["_long"] = True; category = a.category
     run = datetime.datetime.now().strftime("%Y%m%d-%H%M%S"); d = os.path.join(ROOT, "runs", run); os.makedirs(d)
-    rec = {"run": run, "status": "running", "topic": None, "language": language, "category": category or "?", "slot": a.slot, "started_at": utc_now()}
+    rec = {"run": run, "status": "running", "topic": None, "language": language, "category": category or "?", "slot": a.slot, "kind": "long" if is_long else "short", "started_at": utc_now()}
     hist.append(rec); save_history(hist)
     try:
         t0 = time.time(); print(f"[1/6] topic  (language={language}, category={category})")
         recent_t = [h.get("template") for h in hist[:-1] if h.get("template")][-4:]
         from pipeline import analytics
         cand = [k for k in templates.KINDS if k not in recent_t] or list(templates.KINDS)
-        tkind = random.choices(cand, [analytics.weight(hist[:-1], k) for k in cand])[0] if random.random() < cfg.get("template_weight", 0.5) else None
-        topic = topics.manual_topic(cfg, hist[:-1], a.topic, category) if a.topic else topics.pick_topic(cfg, hist[:-1], language, category, templates.KINDS[tkind] if tkind else None)
+        tkind = random.choices(cand, [analytics.weight(hist[:-1], k) for k in cand])[0] if (not is_long and random.random() < cfg.get("template_weight", 0.5)) else None
+        topic = (topics.manual_topic(cfg, hist[:-1], a.topic, category) if a.topic else topics.pick_long_topic(cfg, hist[:-1], language, category)) if is_long else topics.manual_topic(cfg, hist[:-1], a.topic, category) if a.topic else topics.pick_topic(cfg, hist[:-1], language, category, templates.KINDS[tkind] if tkind else None)
         tdata = None
         if tkind:
             try: tdata = templates.plan(tkind, topic); print("  template:", tkind, json.dumps(tdata)[:200])
             except Exception as e: print("  template plan failed, normal video:", e); tkind = None
-        cfg = prep(cfg, language, topic, hist[:-1]); cfg["_ep"] = sum(1 for h in hist[:-1] if h.get("status") in ("uploaded", "ready", "upload_failed")) + 1; rec["episode"] = cfg["_ep"]; category = topic["category"]
+        cfg = prep(cfg, language, topic, hist[:-1]); cfg["_ep"] = 0 if is_long else sum(1 for h in hist[:-1] if h.get("status") in ("uploaded", "ready", "upload_failed") and h.get("kind") != "long") + 1; rec["episode"] = cfg["_ep"] or None
+        if is_long: topic["kids"] = False; cfg["_cap"] = cfg["long"]["cap"]
+        category = topic["category"]
         rec.update(pillar=topic.get("pillar"), topic=topic["topic"], category=category, format=topic["format"], visual_style=topic["visual_style"], kids=topic["kids"], voice=cfg["_voice"], caption_style=cfg["_cap"], edit_style=cfg["_look"]["label"]); save_rec(hist, rec); print("  ->", topic)
         if tkind: cfg["_cap"] = "head"; rec["caption_style"] = "head"
         rec["template"] = tkind
-        print("[2/6] script"); s = scr.write_script(cfg, topic, language, json.dumps(tdata) if tkind else None)
+        print("[2/6] script"); s = scr.write_long_script(cfg, topic, language) if is_long else scr.write_script(cfg, topic, language, json.dumps(tdata) if tkind else None)
         json.dump({"topic": topic, "script": s}, open(os.path.join(d, "meta.json"), "w"), indent=2, ensure_ascii=False)
         rec["title"] = s["title"]; save_rec(hist, rec)
         imgs = None
@@ -82,13 +87,22 @@ def main():
         if cfg.get("cta"):
             try: templates.make_cta(d)
             except Exception as e: print("  cta skipped:", e)
+        if is_long:   # chapters (first at 0:00, >=3, >=10s apart) + sources in the description
+            ch, lastt = [], -99
+            for x, sc_ in zip(s["scenes"], sc):
+                if x.get("chapter") and sc_["start"] - lastt >= 10 or (not ch and x.get("chapter")):
+                    t = int(sc_["start"] if ch else 0); ch.append(f"{t // 60}:{t % 60:02d} {x['chapter']}"); lastt = sc_["start"]
+            if len(ch) >= 3: s["description"] += "\n\nChapters:\n" + "\n".join(ch)
+            if s.get("sources"): s["description"] += "\n\nSources / further reading:\n- " + "\n- ".join(map(str, s["sources"][:6]))
+            if total < cfg["long"]["min_sec"]: print(f"  WARNING: long video is only {total:.0f}s (< {cfg['long']['min_sec']}s)")
+            json.dump({"topic": topic, "script": s}, open(os.path.join(d, "meta.json"), "w"), indent=2, ensure_ascii=False)
         print("[5/6] edit"); mp4 = edit.render(cfg, imgs, sc, total, wav, d, os.path.join(d, "final.mp4"))
         thumbnail.make(cfg, s, imgs, os.path.join(d, "thumb.jpg"), language)
         rec.update(status="ready", seconds=round(total, 1), render_sec=round(time.time() - t0)); save_rec(hist, rec)
         if cfg["upload_enabled"] and (cfg.get("auto_publish") or not cfg.get("review_before_upload")) and not a.no_upload:
             print("[6/6] upload"); from pipeline import upload
             try:
-                rec["youtube_id"] = upload.upload(cfg, s, mp4, os.path.join(d, "thumb.jpg"), topic["kids"], language)
+                rec["youtube_id"] = upload.upload(cfg, s, mp4, os.path.join(d, "thumb.jpg"), topic["kids"], language, is_long)
                 rec.update(status="uploaded", uploaded_at=utc_now()); print("https://youtu.be/" + rec["youtube_id"])
             except Exception as e:
                 rec.update(status="upload_failed", error=str(e)); print("UPLOAD FAILED", e)

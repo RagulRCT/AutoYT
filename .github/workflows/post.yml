@@ -5,13 +5,14 @@ on:   # triggered by cron-job.org (workflow_dispatch, scheduled=true) at the IST
       topic:    { description: "Force a topic (blank = auto)", required: false }
       language: { description: "Tamil / English (blank = random)", required: false }
       category: { description: "space/scifi/artifacts/kids/trending (blank = random)", required: false }
+      kind:     { description: "short / long (blank = random 50/50)", required: false }
       scheduled: { description: "true = external timer (slot logic, skips if nothing due)", required: false }
 concurrency: { group: autoyt, cancel-in-progress: false }
 permissions: { contents: write }
 jobs:
   post:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -30,12 +31,14 @@ jobs:
           IN_TOPIC: ${{ inputs.topic }}
           IN_LANG: ${{ inputs.language }}
           IN_CAT: ${{ inputs.category }}
+          IN_KIND: ${{ inputs.kind }}
           IN_SCHED: ${{ inputs.scheduled }}
           EVENT: ${{ github.event_name }}
         run: |
           args=""
           [ -n "$IN_TOPIC" ] && args="$args --topic \"$IN_TOPIC\""
           [ -n "$IN_LANG" ] && args="$args --language $IN_LANG"
+          [ -n "$IN_KIND" ] && args="$args --kind $IN_KIND"
           [ -n "$IN_CAT" ] && args="$args --category $IN_CAT"
           { [ "$EVENT" = "schedule" ] || [ "$IN_SCHED" = "true" ]; } && args="$args --scheduled"
           eval python -u run.py $args
