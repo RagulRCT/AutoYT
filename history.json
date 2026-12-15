@@ -535,5 +535,28 @@
     "render_sec": 182,
     "youtube_id": "Cl4k8Tu0c5Q",
     "uploaded_at": "2026-12-15T05:54:19+00:00"
+  },
+  {
+    "run": "20261215-080146",
+    "status": "uploaded",
+    "topic": "Top 5 Phone Habits That Secretly Rewire Your Attention Span",
+    "language": "English",
+    "category": "relatable",
+    "slot": null,
+    "started_at": "2026-12-15T08:01:46+00:00",
+    "episode": 28,
+    "pillar": "relatable",
+    "format": "countdown",
+    "visual_style": "flat infographic",
+    "kids": false,
+    "voice": "en-US-AndrewMultilingualNeural",
+    "caption_style": "head",
+    "edit_style": "teal_orange|mixed",
+    "template": "countdown",
+    "title": "Top 5 Phone Habits Rewiring Attention",
+    "seconds": 45.3,
+    "render_sec": 370,
+    "youtube_id": "uxfq3VfVOXg",
+    "uploaded_at": "2026-12-15T08:08:02+00:00"
   }
 ]
