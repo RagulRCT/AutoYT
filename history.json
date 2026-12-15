@@ -493,5 +493,24 @@
     "render_sec": 257,
     "youtube_id": "ZUYbUmC3MjM",
     "uploaded_at": "2026-12-15T00:06:03+00:00"
+  },
+  {
+    "run": "20261215-040210",
+    "status": "failed",
+    "topic": "Why Black Holes Don't 'Suck' in the Universe",
+    "language": "Tamil",
+    "category": "space_science",
+    "slot": null,
+    "started_at": "2026-12-15T04:02:10+00:00",
+    "episode": 27,
+    "pillar": "space_science",
+    "format": "myth_vs_fact",
+    "visual_style": "neon sci-fi",
+    "kids": false,
+    "voice": "ta-IN-ValluvarNeural",
+    "caption_style": "head",
+    "edit_style": "teal_orange|slideup",
+    "template": "myth",
+    "error": "llm failed: HTTP Error 400: Bad Request"
   }
 ]
