@@ -30,7 +30,8 @@ def write_script(cfg, topic, language, visual=None):
               + f"Return JSON: {SCHEMA}")
     s = llm_json(prompt)
     assert len(s["scenes"]) >= 4, "script too short"
-    return s if visual else fact_check(topic, s, language)
+    s = s if visual else fact_check(topic, s, language)
+    return polish(topic, s, language)
 
 def fact_check(topic, s, language):
     prompt = ("You are a strict fact-checker for a science channel. Check every factual claim in this script "
@@ -42,4 +43,20 @@ def fact_check(topic, s, language):
         if len(f.get("scenes", [])) == len(s["scenes"]) and all(x.get("narration") and x.get("image_prompt") for x in f["scenes"]):
             f["fact_check_issues"] = f.pop("issues", []); return f
     except Exception as e: print("  fact-check skipped:", e)
+    return s
+
+
+def polish(topic, s, language):
+    """Best-of-N for the three things that decide a swipe: the spoken hook, the title and the thumbnail text (one extra free LLM call; skipped on any failure)."""
+    first = s["scenes"][0]["narration"]; last = s["scenes"][-1]["narration"]
+    prompt = (f"{LANG[language]}\nTopic: {topic['topic']}. Current hook: {first!r}. Current title: {s['title']!r}. Current thumbnail text: {s.get('thumb_text')!r}. Last line of the video: {last!r}.\n"
+              "Write 5 alternative HOOKS (max 12 words each, spoken in the first 2 seconds, a concrete shocking claim or a burning question; NO greeting, no 'did you know'; the same facts as the script, "
+              "and it must still make sense after the last line, as the video loops), 5 TITLES (max 70 chars, curiosity gap, never a lie), and 5 THUMBNAIL texts (max 4 words). "
+              "Include the current ones as candidates too. Score every candidate 1-10 for how likely a stranger is to stop scrolling and keep watching. Pick the single best of each. "
+              'Return JSON: {"hook": str, "title": str, "thumb_text": str, "hook_score": int}')
+    try:
+        r = llm_json(prompt)
+        if r.get("hook") and len(r["hook"].split()) <= 16 and r.get("title") and r.get("thumb_text"):
+            s["scenes"][0]["narration"] = r["hook"]; s["title"] = r["title"][:90]; s["thumb_text"] = r["thumb_text"]; s["hook_score"] = r.get("hook_score")
+    except Exception as e: print("  polish skipped:", str(e)[:80])
     return s
