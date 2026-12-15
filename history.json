@@ -621,5 +621,29 @@
     "render_sec": 1060,
     "youtube_id": "npyfpAAu3M8",
     "uploaded_at": "2026-12-15T11:51:41+00:00"
+  },
+  {
+    "run": "20261215-133445",
+    "status": "uploaded",
+    "topic": "The Math Behind Zero: How India Invented Nothing and Changed Everything",
+    "language": "English",
+    "category": "history_india",
+    "slot": null,
+    "kind": "long",
+    "started_at": "2026-12-15T13:34:45+00:00",
+    "episode": null,
+    "pillar": "history_india",
+    "format": "long_explainer",
+    "visual_style": "flat infographic",
+    "kids": false,
+    "voice": "en-US-AndrewMultilingualNeural",
+    "caption_style": "long",
+    "edit_style": "teal_orange|radial",
+    "template": null,
+    "title": "The Math Behind Zero: How India Invented Nothing",
+    "seconds": 308.7,
+    "render_sec": 1648,
+    "youtube_id": "QBJY0FmLkWY",
+    "uploaded_at": "2026-12-15T14:02:20+00:00"
   }
 ]
