@@ -35,7 +35,7 @@ def _pixabay_video(query, seed, kind="all"):
     hits = [h for h in (r.get("hits") or []) if h.get("duration", 0) >= 3]
     if not hits: raise RuntimeError("no pixabay video")
     v = hits[seed % len(hits)]["videos"]
-    for size in ("medium", "small", "large", "tiny"):
+    for size in (("large", "medium", "small", "tiny") if LAND else ("medium", "small", "large", "tiny")):
         if v.get(size, {}).get("url"): return _req(v[size]["url"], timeout=120)
     raise RuntimeError("no pixabay video url")
 

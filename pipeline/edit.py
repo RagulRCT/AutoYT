@@ -16,7 +16,7 @@ CAP_STYLES = {
  "lower":    {"size": 70, "per": 4, "out": 5, "box": False, "mv": 250, "al": 2, "upper": False, "scale": 100},
  "top":      {"size": 84, "per": 2, "out": 8, "box": False, "mv": 360, "al": 8, "upper": True,  "scale": 112},
  "head":     {"size": 60, "per": 4, "out": 0, "box": True,  "mv": 110, "al": 8, "upper": False, "scale": 106},   # top strip, used over templates
- "long":     {"size": 54, "per": 7, "out": 0, "box": True,  "mv": 60, "al": 2, "upper": False, "scale": 106},   # landscape long-form: subtitle band
+ "long":     {"size": 78, "per": 5, "out": 0, "box": True,  "mv": 70, "al": 2, "upper": False, "scale": 106},   # landscape long-form: subtitle band
  "bigmiddle": {"size": 104, "per": 2, "out": 8, "box": False, "mv": 0, "al": 5, "upper": True, "scale": 118},
 }
 
@@ -146,7 +146,7 @@ def render(cfg, images, scenes, total, wav, outdir, out_mp4):
     else: filt.append(f"[cat]{gr},ass=caps.ass[outv]")
     extra, aparts, alabel = _audio(cfg, ends, total, N, N + 1)
     cmd = [FF, "-y", "-v", "error", *inputs, "-i", wav, *extra, "-filter_complex", ";".join(filt + aparts), "-map", "[outv]", "-map", alabel,
-           "-c:v", "libx264", "-preset", "ultrafast" if cfg.get("_long") else "veryfast", "-crf", "20" if H > W else "24", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-r", str(FPS), "-shortest", out_mp4]
+           "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-r", str(FPS), "-shortest", out_mp4]
     try: subprocess.run(cmd, cwd=outdir, check=True)
     except subprocess.CalledProcessError:   # safety net: fancy look/audio failed -> re-render plain
         if look["mode"] == "cut" and look["grade"] == "natural" and cfg.get("_nomusic") and cfg.get("_nocta"): raise
