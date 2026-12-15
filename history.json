@@ -669,5 +669,29 @@
     "render_sec": 357,
     "youtube_id": "0eePLh-IenI",
     "uploaded_at": "2026-12-15T18:08:06+00:00"
+  },
+  {
+    "run": "20261215-220137",
+    "status": "uploaded",
+    "topic": "The Simple Math Behind Compound Interest: How Small Savings Grow Over Decades",
+    "language": "English",
+    "category": "money_basics",
+    "slot": null,
+    "kind": "long",
+    "started_at": "2026-12-15T22:01:37+00:00",
+    "episode": null,
+    "pillar": "money_basics",
+    "format": "long_explainer",
+    "visual_style": "vintage documentary",
+    "kids": false,
+    "voice": "en-US-AndrewMultilingualNeural",
+    "caption_style": "long",
+    "edit_style": "teal_orange|circleopen",
+    "template": null,
+    "title": "How $5 a Week Turns Into $100,000 (The Math of Compound Interest)",
+    "seconds": 263.7,
+    "render_sec": 759,
+    "youtube_id": "ZFSCFVHWnKg",
+    "uploaded_at": "2026-12-15T22:14:21+00:00"
   }
 ]
