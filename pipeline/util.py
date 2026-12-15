@@ -57,14 +57,22 @@ def llm_json(prompt, system="You are a precise assistant. Reply with valid JSON 
     """Provider chain: Groq / Gemini if a free key is in env, else keyless Pollinations (1 reply / 45s per IP -> waits)."""
     chain = []
     if os.environ.get("GROQ_API_KEY"): chain.append(("https://api.groq.com/openai/v1/chat/completions", os.environ["GROQ_API_KEY"], "llama-3.3-70b-versatile"))
-    if os.environ.get("GEMINI_API_KEY"): chain.append(("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", os.environ["GEMINI_API_KEY"], "gemini-flash-latest"))
+    if os.environ.get("GEMINI_API_KEY"):   # each Gemini model has its own free quota, so rotate through them when one is rate-limited
+        for m in ("gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite"):
+            chain.append(("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", os.environ["GEMINI_API_KEY"], m))
     chain.append(("https://text.pollinations.ai/openai", None, "openai"))
     last = None
-    for attempt in range(5):
+    for attempt in range(6):
+        limited = 0
         for url, key, model in chain:
             try: return _chat(url, key, model, system, prompt)
             except urllib.error.HTTPError as e:
-                last = e
+                last = e; body = ""
+                try: body = e.read().decode("utf-8", "ignore")[:160].replace("\n", " ")
+                except Exception: pass
+                print(f"  llm {model} http {e.code} {body}")
+                if e.code in (429, 503): limited += 1
                 if e.code == 402 and "pollinations" in url: print("  llm rate-limited, waiting 48s"); time.sleep(48)
-            except Exception as e: last = e; time.sleep(3)
+            except Exception as e: last = e; print(f"  llm {model} error {str(e)[:100]}"); time.sleep(3)
+        if limited: print(f"  all models rate-limited, waiting {20 * (attempt + 1)}s"); time.sleep(20 * (attempt + 1))
     raise RuntimeError(f"llm failed: {last}")
