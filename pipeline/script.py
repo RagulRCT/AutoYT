@@ -69,7 +69,7 @@ LSCHEMA = ('{"title": str (<=80 chars, in the video language, specific and usefu
 
 def write_long_script(cfg, topic, language):
     L = cfg["long"]; n = L["scenes"]; wps = cfg["words_per_sec"][language]
-    words = int(L["duration_target_sec"] * wps); need = int(L["min_sec"] * wps * 1.08)
+    words = int(L["duration_target_sec"] * wps); need = int(L["min_sec"] * wps)
     prompt = (f"Write the script of a USEFUL, REAL educational YouTube video of about {L['duration_target_sec'] // 60} minutes (landscape, long form). Topic: {topic['topic']}. Category: {topic['category']}.\n{LANG[language]}\n"
               f"Exactly {n} scenes, about {words} spoken words in total (about {words // n} words per scene; the total MUST be at least {need} words).\n"
               "STRUCTURE: scene 1 = a 1-2 sentence hook that states the concrete question or problem and what the viewer will be able to do/understand by the end (no greeting, no 'welcome', no channel intro). "

@@ -25,7 +25,7 @@ def _base(src, layout):
 
 def make(cfg, script, imgs, out, language="English"):
     d = os.path.dirname(out); text = (script.get("thumb_text") or script["title"]).replace("\n", " ").strip(" !.")
-    tamil = language == "Tamil"
+    tamil = language == "Tamil"; land = W > H
     if not tamil: text = text.upper()
     layout = random.choice(["top", "bottom", "bottom"]); accent, tag = random.choice(ACCENTS)
     if land: layout = random.choice(["top", "bottom"])
@@ -33,7 +33,6 @@ def make(cfg, script, imgs, out, language="English"):
     font = cfg["fonts"].get(language, "Arial Black"); words = text.split()[:5]
     lines = words or [text]
     longest = max(len(w) for w in lines)
-    land = W > H
     size = ({1: 190, 2: 150, 3: 125, 4: 108, 5: 96} if land else {1: 260, 2: 220, 3: 190, 4: 165, 5: 145})[len(lines)]
     size = int(min(size, (1150 if land else 940) / ((0.95 if tamil else 0.74) * longest)))
     last = lines[-1]; lines[-1] = r"{\c&H00" + _bgr(accent) + r"&}" + last

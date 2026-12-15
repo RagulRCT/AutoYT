@@ -50,7 +50,7 @@ def _chat(url, key, model, system, prompt):
     h = {"Content-Type": "application/json"}
     if key: h["Authorization"] = "Bearer " + key
     req = urllib.request.Request(url, body, {"User-Agent": UA, **h})
-    with urllib.request.urlopen(req, timeout=120) as r:
+    with urllib.request.urlopen(req, timeout=75) as r:
         return json.loads(json.loads(r.read())["choices"][0]["message"]["content"])
 
 def llm_json(prompt, system="You are a precise assistant. Reply with valid JSON only."):
@@ -58,11 +58,11 @@ def llm_json(prompt, system="You are a precise assistant. Reply with valid JSON 
     chain = []
     if os.environ.get("GROQ_API_KEY"): chain.append(("https://api.groq.com/openai/v1/chat/completions", os.environ["GROQ_API_KEY"], "llama-3.3-70b-versatile"))
     if os.environ.get("GEMINI_API_KEY"):   # each Gemini model has its own free quota, so rotate through them when one is rate-limited
-        for m in ("gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite"):
+        for m in ("gemini-flash-latest", "gemini-flash-lite-latest"):
             chain.append(("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", os.environ["GEMINI_API_KEY"], m))
     chain.append(("https://text.pollinations.ai/openai", None, "openai"))
     last = None
-    for attempt in range(6):
+    for attempt in range(8):
         limited = 0
         for url, key, model in chain:
             try: return _chat(url, key, model, system, prompt)
@@ -74,5 +74,5 @@ def llm_json(prompt, system="You are a precise assistant. Reply with valid JSON 
                 if e.code in (429, 503): limited += 1
                 if e.code == 402 and "pollinations" in url: print("  llm rate-limited, waiting 48s"); time.sleep(48)
             except Exception as e: last = e; print(f"  llm {model} error {str(e)[:100]}"); time.sleep(3)
-        if limited: print(f"  all models rate-limited, waiting {20 * (attempt + 1)}s"); time.sleep(20 * (attempt + 1))
+        if limited: print(f"  all models rate-limited, waiting {8 * (attempt + 1)}s"); time.sleep(8 * (attempt + 1))
     raise RuntimeError(f"llm failed: {last}")

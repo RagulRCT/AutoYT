@@ -162,7 +162,7 @@ def make_images(cfg, script, outdir):
     def job(i):
         jpg, vp = _one(cfg, i, scenes[i], seen, outdir); open(paths[i], "wb").write(jpg); print("media", i + 1, "/", len(scenes), "(video)" if vp else "(image)")
     if keyed:
-        with ThreadPoolExecutor(3) as ex: list(ex.map(job, range(len(scenes))))
+        with ThreadPoolExecutor(8) as ex: list(ex.map(job, range(len(scenes))))
     else:
         for i in range(len(scenes)): job(i)
     return paths

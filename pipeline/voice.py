@@ -23,8 +23,12 @@ def _pcm(mp3, t0, t1):
 
 async def _run(cfg, script, outdir):
     pcm = bytearray(); scenes = []
+    sem = asyncio.Semaphore(5)
+    async def one(sc):
+        async with sem: return await _synth(sc["narration"], cfg["_voice"], cfg["voice_rate"])
+    res = await asyncio.gather(*[one(sc) for sc in script["scenes"]])
     for i, sc in enumerate(script["scenes"]):
-        audio, words = await _synth(sc["narration"], cfg["_voice"], cfg["voice_rate"])
+        audio, words = res[i]
         mp3 = os.path.join(outdir, f"v{i}.mp3"); open(mp3, "wb").write(audio)
         t0 = max(0, words[0]["s"] - 0.03); t1 = words[-1]["e"] + 0.12
         start = len(pcm) // 2 / SR
@@ -32,7 +36,6 @@ async def _run(cfg, script, outdir):
         end = len(pcm) // 2 / SR
         scenes.append({"start": start, "end": end, "words": [{"w": w["w"], "s": start + w["s"] - t0, "e": start + w["e"] - t0} for w in words]})
         pcm += b"\x00\x00" * int(0.18 * SR)
-        await asyncio.sleep(0.3)
     wav = os.path.join(outdir, "vo.wav")
     with wave.open(wav, "wb") as f:
         f.setnchannels(1); f.setsampwidth(2); f.setframerate(SR); f.writeframes(bytes(pcm))

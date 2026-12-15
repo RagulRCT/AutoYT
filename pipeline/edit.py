@@ -122,7 +122,10 @@ def render(cfg, images, scenes, total, wav, outdir, out_mp4):
             if os.path.exists(vid):   # stock video clip: loop/trim to the scene length, cover-crop to portrait
                 inputs += ["-stream_loop", "-1", "-t", f"{dd:.3f}", "-i", vid]
                 filt.append(f"[{i}:v]fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1{flip}{tail}[v{i}]"); continue
-            inputs += ["-i", img]
+            if cfg.get("_long"): inputs += ["-loop", "1", "-framerate", str(FPS), "-t", f"{dd:.3f}", "-i", img]
+            else: inputs += ["-i", img]
+            if cfg.get("_long"):   # long-form: no zoompan (slow); cheap cover-crop, stock video clips already move
+                filt.append(f"[{i}:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}{flip},setsar=1{tail}[v{i}]"); continue
             z, x, y = _motion(random.choice(MOTIONS), n, look["speed"])
             PW, PH = (int(W * 2), int(H * 2)) if H > W else (int(W * 1.4) // 2 * 2, int(H * 1.4) // 2 * 2)
             filt.append(f"[{i}:v]crop=iw:ih*0.93:0:0,scale={PW}:{PH}:force_original_aspect_ratio=increase,crop={PW}:{PH}{flip},"
@@ -143,7 +146,7 @@ def render(cfg, images, scenes, total, wav, outdir, out_mp4):
     else: filt.append(f"[cat]{gr},ass=caps.ass[outv]")
     extra, aparts, alabel = _audio(cfg, ends, total, N, N + 1)
     cmd = [FF, "-y", "-v", "error", *inputs, "-i", wav, *extra, "-filter_complex", ";".join(filt + aparts), "-map", "[outv]", "-map", alabel,
-           "-c:v", "libx264", "-preset", "veryfast", "-crf", "20" if H > W else "24", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-r", str(FPS), "-shortest", out_mp4]
+           "-c:v", "libx264", "-preset", "ultrafast" if cfg.get("_long") else "veryfast", "-crf", "20" if H > W else "24", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-r", str(FPS), "-shortest", out_mp4]
     try: subprocess.run(cmd, cwd=outdir, check=True)
     except subprocess.CalledProcessError:   # safety net: fancy look/audio failed -> re-render plain
         if look["mode"] == "cut" and look["grade"] == "natural" and cfg.get("_nomusic") and cfg.get("_nocta"): raise
