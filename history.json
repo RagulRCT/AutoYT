@@ -579,5 +579,23 @@
     "template": null,
     "title": "The Real History and Geography of the Ramayana",
     "error": "cannot access local variable 'land' where it is not associated with a value"
+  },
+  {
+    "run": "20261215-112705",
+    "status": "running",
+    "topic": "SIP in NIFTY 50",
+    "language": "Tamil",
+    "category": "trending",
+    "slot": null,
+    "kind": "long",
+    "started_at": "2026-12-15T11:27:05+00:00",
+    "episode": null,
+    "pillar": null,
+    "format": "what_if",
+    "visual_style": "vintage documentary",
+    "kids": false,
+    "voice": "ta-IN-ValluvarNeural",
+    "caption_style": "long",
+    "edit_style": "teal_orange|cut"
   }
 ]
