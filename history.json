@@ -512,5 +512,28 @@
     "edit_style": "teal_orange|slideup",
     "template": "myth",
     "error": "llm failed: HTTP Error 400: Bad Request"
+  },
+  {
+    "run": "20261215-055111",
+    "status": "uploaded",
+    "topic": "Anatomy of Kashmiri Saffron: Why 1 Pound Costs $2,000",
+    "language": "English",
+    "category": "india_pride",
+    "slot": null,
+    "started_at": "2026-12-15T05:51:11+00:00",
+    "episode": 27,
+    "pillar": "india_pride",
+    "format": "breakdown",
+    "visual_style": "cinematic photo",
+    "kids": false,
+    "voice": "en-US-AndrewMultilingualNeural",
+    "caption_style": "head",
+    "edit_style": "teal_orange|cut",
+    "template": "donut",
+    "title": "Why Kashmiri Saffron Costs $2,000 a Pound",
+    "seconds": 48.0,
+    "render_sec": 182,
+    "youtube_id": "Cl4k8Tu0c5Q",
+    "uploaded_at": "2026-12-15T05:54:19+00:00"
   }
 ]
