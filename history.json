@@ -597,5 +597,29 @@
     "voice": "ta-IN-ValluvarNeural",
     "caption_style": "long",
     "edit_style": "teal_orange|cut"
+  },
+  {
+    "run": "20261215-113356",
+    "status": "uploaded",
+    "topic": "Ramayana",
+    "language": "English",
+    "category": "trending",
+    "slot": null,
+    "kind": "long",
+    "started_at": "2026-12-15T11:33:56+00:00",
+    "episode": null,
+    "pillar": null,
+    "format": "explain_like_five",
+    "visual_style": "watercolor",
+    "kids": false,
+    "voice": "en-US-AndrewMultilingualNeural",
+    "caption_style": "long",
+    "edit_style": "teal_orange|cut",
+    "template": null,
+    "title": "Why the Ramayana Still Matters Today",
+    "seconds": 305.7,
+    "render_sec": 1060,
+    "youtube_id": "npyfpAAu3M8",
+    "uploaded_at": "2026-12-15T11:51:41+00:00"
   }
 ]
