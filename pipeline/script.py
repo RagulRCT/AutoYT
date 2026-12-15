@@ -67,27 +67,33 @@ LSCHEMA = ('{"title": str (<=80 chars, in the video language, specific and usefu
            '"scenes": [{"chapter": str (a short chapter title ONLY on the first scene of each chapter, otherwise ""), "narration": str, "image_prompt": str (ENGLISH, vivid, concrete, no text, no real faces), '
            '"media": "stock" or "generated", "stock_query": str (2-3 plain English keywords for a stock-photo search)}]}')
 
+SC = '{"narration": str, "image_prompt": str (ENGLISH, vivid, concrete, no text, no real faces), "media": "stock" or "generated", "stock_query": str (2-3 plain English keywords)}'
+
 def write_long_script(cfg, topic, language):
-    L = cfg["long"]; n = L["scenes"]; wps = cfg["words_per_sec"][language]
-    words = int(L["duration_target_sec"] * wps); need = int(L["min_sec"] * wps)
-    prompt = (f"Write the script of a USEFUL, REAL educational YouTube video of about {L['duration_target_sec'] // 60} minutes (landscape, long form). Topic: {topic['topic']}. Category: {topic['category']}.\n{LANG[language]}\n"
-              f"Exactly {n} scenes, about {words} spoken words in total (about {words // n} words per scene; the total MUST be at least {need} words).\n"
-              "STRUCTURE: scene 1 = a 1-2 sentence hook that states the concrete question or problem and what the viewer will be able to do/understand by the end (no greeting, no 'welcome', no channel intro). "
-              "Then 4-6 CHAPTERS, each 3-5 scenes: one clear idea per chapter, explained step by step with a concrete example, real numbers or a worked calculation, and one practical takeaway the viewer can use. "
-              "Put a short chapter title in 'chapter' on the first scene of each chapter (scene 1 also gets a chapter such as 'Intro'). "
-              "Open a loop early ('by the end you will know X') and pay it off. Every scene hands over to the next (a question, 'but', 'so'). Mid-video: a surprising fact or common misconception corrected. "
-              "Final scenes: a tight recap of the key takeaways, one thing to try today, and one specific reason to watch the next video. No sign-off clichés.\n"
-              "QUALITY: this must teach something real and correct. Only verifiable facts; say 'about' when unsure; attribute key claims to a named origin (a textbook, an institution, an official source). "
-              "No medical, legal or investment advice; no politics or tragedy; no filler, no repetition, no padding.\n"
-              f"Return JSON: {LSCHEMA}")
-    best = None
-    for attempt in range(3):
-        s = llm_json(prompt)
-        wc = sum(len(x["narration"].split()) for x in s["scenes"])
-        if len(s["scenes"]) >= 14 and (best is None or wc > best[0]): best = (wc, s)
-        if wc >= need and len(s["scenes"]) >= 14: break
-        print(f"  long script too short ({wc} words, need {need}), retrying")
-        prompt += f"\nIMPORTANT: your last attempt had only {wc} words. Write MORE per scene (about {words // n} words each)."
-    assert best, "long script failed"
-    s = best[1]; s["scenes"][0]["chapter"] = s["scenes"][0].get("chapter") or "Intro"
-    return s
+    """Outline first, then one small LLM call per chapter (small calls are far less likely to time out or be rate-limited than one huge call)."""
+    L = cfg["long"]; n = L["scenes"]; wps = cfg["words_per_sec"][language]; total_words = int(L["duration_target_sec"] * wps)
+    o = llm_json(f"Plan a USEFUL, REAL educational YouTube video of about {L['duration_target_sec'] // 60} minutes. Topic: {topic['topic']}. Category: {topic['category']}.\n{LANG[language]}\n"
+                 "Return JSON: {\"title\": str (<=80 chars, in the video language, specific and useful, curiosity without lies), \"thumb_text\": str (MAX 4 words), \"description\": str (2-3 sentences on what the viewer will learn, then 3 hashtags), "
+                 "\"tags\": [str], \"sources\": [str] (3-6 real, named, checkable origins), \"chapters\": [{\"title\": str (short, in the video language), \"points\": [str] (the facts/steps/example/takeaway this chapter teaches)}]} "
+                 "with exactly 5 chapters: the first sets the hook and promise, the last is a recap with one thing to try today. Only verifiable facts; no medical, legal or investment advice.")
+    ch = o["chapters"][:6]; k = len(ch); counts = [n // k + (1 if j < n % k else 0) for j in range(k)]; scenes = []; prev = ""
+    for j, c in enumerate(ch):
+        wc = counts[j]; per = max(25, total_words // n)
+        p = (f"You are writing chapter {j + 1}/{k} of a long educational video titled {o['title']!r} (topic: {topic['topic']}).\n{LANG[language]}\n"
+             f"Chapter: {c['title']}. Cover: {c.get('points')}.\nWrite exactly {wc} scenes, EACH narration about {per} spoken words (at least {int(per * 0.85)}): step by step, concrete example or real number, never filler. "
+             + ("Scene 1 is a 1-2 sentence hook stating the question and what the viewer will understand by the end; no greeting, no channel intro. " if j == 0 else f"Continue naturally from: {prev!r}. ")
+             + ("End with a tight recap, one thing to try today, and one specific reason to watch the next video; no sign-off cliches. " if j == k - 1 else "End so the next chapter feels like the natural next step. ")
+             + f"Only verifiable facts. Return JSON: {{\"scenes\": [{SC}]}}")
+        got = []
+        for _ in range(2):
+            try:
+                got = llm_json(p)["scenes"]
+                if len(got) >= max(2, wc - 1) and sum(len(x["narration"].split()) for x in got) >= wc * per * 0.8: break
+            except Exception as e: print("  chapter retry:", str(e)[:80])
+        if not got: raise RuntimeError(f"chapter {j + 1} failed")
+        got[0]["chapter"] = c["title"]
+        for x in got[1:]: x["chapter"] = ""
+        scenes += got; prev = got[-1]["narration"]
+        print(f"  chapter {j + 1}/{k}: {len(got)} scenes, {sum(len(x['narration'].split()) for x in got)} words")
+    o["scenes"] = scenes; o.pop("chapters", None)
+    return o
