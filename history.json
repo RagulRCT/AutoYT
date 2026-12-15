@@ -558,5 +558,26 @@
     "render_sec": 370,
     "youtube_id": "uxfq3VfVOXg",
     "uploaded_at": "2026-12-15T08:08:02+00:00"
+  },
+  {
+    "run": "20261215-103228",
+    "status": "failed",
+    "topic": "Ramayana",
+    "language": "English",
+    "category": "trending",
+    "slot": null,
+    "kind": "long",
+    "started_at": "2026-12-15T10:32:28+00:00",
+    "episode": null,
+    "pillar": null,
+    "format": "growth_story",
+    "visual_style": "comic book",
+    "kids": false,
+    "voice": "en-US-AndrewMultilingualNeural",
+    "caption_style": "long",
+    "edit_style": "teal_orange|mixed",
+    "template": null,
+    "title": "The Real History and Geography of the Ramayana",
+    "error": "cannot access local variable 'land' where it is not associated with a value"
   }
 ]
