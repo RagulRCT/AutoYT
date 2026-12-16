@@ -83,12 +83,16 @@ def write_long_script(cfg, topic, language):
              f"Chapter: {c['title']}. Cover: {c.get('points')}.\nWrite exactly {wc} scenes, EACH narration about {per} spoken words (at least {int(per * 0.85)}): step by step, concrete example or real number, never filler. "
              + ("Scene 1 is a 1-2 sentence hook stating the question and what the viewer will understand by the end; no greeting, no channel intro. " if j == 0 else f"Continue naturally from: {prev!r}. ")
              + ("End with a tight recap, one thing to try today, and one specific reason to watch the next video; no sign-off cliches. " if j == k - 1 else "End so the next chapter feels like the natural next step. ")
-             + f"Only verifiable facts. Return JSON: {{\"scenes\": [{SC}]}}")
-        got = []
-        for _ in range(2):
+             + f"Only verifiable facts. Return JSON exactly like {{\"scenes\": [{SC}]}}")
+        got, bw, ask = [], 0, p
+        for t in range(3):
             try:
-                got = llm_json(p)["scenes"]
-                if len(got) >= max(2, wc - 1) and sum(len(x["narration"].split()) for x in got) >= wc * per * 0.8: break
+                r = llm_json(ask); r = r.get("scenes", []) if isinstance(r, dict) else r
+                r = [x for x in r if isinstance(x, dict) and x.get("narration")]
+                w = sum(len(x["narration"].split()) for x in r)
+                if r and w > bw: got, bw = r, w
+                if len(r) >= max(2, wc - 1) and w >= wc * per * 0.85: break
+                ask = p + f"\nYour last attempt had only {w} words in {len(r)} scenes. Write EXACTLY {wc} scenes of at least {int(per * 1.1)} words EACH, with more detail, examples and numbers."
             except Exception as e: print("  chapter retry:", str(e)[:80])
         if not got: raise RuntimeError(f"chapter {j + 1} failed")
         got[0]["chapter"] = c["title"]
