@@ -693,5 +693,25 @@
     "render_sec": 759,
     "youtube_id": "ZFSCFVHWnKg",
     "uploaded_at": "2026-12-15T22:14:21+00:00"
+  },
+  {
+    "run": "20261216-070216",
+    "status": "failed",
+    "topic": "How an Inverter Air Conditioner Actually Saves Power Compared to a Normal AC",
+    "language": "Tamil",
+    "category": "home appliances",
+    "slot": null,
+    "kind": "long",
+    "started_at": "2026-12-16T07:02:16+00:00",
+    "episode": null,
+    "pillar": "how_things_work",
+    "format": "long_explainer",
+    "visual_style": "watercolor",
+    "kids": false,
+    "voice": "ta-IN-ValluvarNeural",
+    "caption_style": "long",
+    "edit_style": "teal_orange|mixed",
+    "template": null,
+    "error": "chapter 2 failed"
   }
 ]
