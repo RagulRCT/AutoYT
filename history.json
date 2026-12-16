@@ -761,5 +761,29 @@
     "render_sec": 193,
     "youtube_id": "zw6VQ095Gw0",
     "uploaded_at": "2026-12-16T12:05:01+00:00"
+  },
+  {
+    "run": "20261216-180142",
+    "status": "uploaded",
+    "topic": "How Mumbai's Dabbawalas Built a Six-Sigma Logistics System with Zero Software",
+    "language": "English",
+    "category": "operations research",
+    "slot": null,
+    "kind": "long",
+    "started_at": "2026-12-16T18:01:42+00:00",
+    "episode": null,
+    "pillar": "history_india",
+    "format": "long_explainer",
+    "visual_style": "papercraft",
+    "kids": false,
+    "voice": "en-US-AndrewMultilingualNeural",
+    "caption_style": "long",
+    "edit_style": "teal_orange|mixed",
+    "template": null,
+    "title": "How Mumbai's Dabbawalas Mastered Six Sigma Logistics With No Tech",
+    "seconds": 341.8,
+    "render_sec": 1090,
+    "youtube_id": "BkWB6Swizco",
+    "uploaded_at": "2026-12-16T18:19:58+00:00"
   }
 ]
