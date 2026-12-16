@@ -737,5 +737,29 @@
     "render_sec": 480,
     "youtube_id": "AmprbXMxKmo",
     "uploaded_at": "2026-12-16T07:19:29+00:00"
+  },
+  {
+    "run": "20261216-120143",
+    "status": "uploaded",
+    "topic": "Inside ISRO's CE-20: India's Cryogenic Rocket Engine",
+    "language": "English",
+    "category": "india_pride",
+    "slot": null,
+    "kind": "short",
+    "started_at": "2026-12-16T12:01:43+00:00",
+    "episode": 30,
+    "pillar": "india_pride",
+    "format": "inside_look",
+    "visual_style": "neon sci-fi",
+    "kids": false,
+    "voice": "en-US-AndrewMultilingualNeural",
+    "caption_style": "head",
+    "edit_style": "teal_orange|mixed",
+    "template": "explode",
+    "title": "Inside India's Impossible Fire and Ice Rocket Engine",
+    "seconds": 46.8,
+    "render_sec": 193,
+    "youtube_id": "zw6VQ095Gw0",
+    "uploaded_at": "2026-12-16T12:05:01+00:00"
   }
 ]
