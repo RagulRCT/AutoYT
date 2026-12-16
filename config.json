@@ -11,7 +11,7 @@
   "scenes": 7,
   "duration_target_sec": 45,
   "words_per_sec": {
-    "Tamil": 1.9,
+    "Tamil": 2.6,
     "English": 2.4
   },
   "voices": {
@@ -199,5 +199,6 @@
         "hint": "general, non-advice personal-finance and economics fundamentals (compound interest, inflation, budgeting logic) with simple calculations"
       }
     }
-  }
+  },
+  "tamil_voice_rate": "+40%"
 }

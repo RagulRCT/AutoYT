@@ -20,6 +20,7 @@ def prep(cfg, language, topic, hist=()):
     if not cfg.get("brand_fixed"):
         cfg["caption_highlight"] = random.choice(cfg.get("caption_palette", [cfg["caption_highlight"]]))
         cfg["voice_rate"] = random.choice(cfg.get("voice_rates", [cfg["voice_rate"]]))
+    if language == "Tamil" and cfg.get("tamil_voice_rate"): cfg["voice_rate"] = cfg["tamil_voice_rate"]   # Tamil sounds better at ~1.4x
     return cfg
 
 def save_rec(hist, rec):
