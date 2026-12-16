@@ -785,5 +785,29 @@
     "render_sec": 1090,
     "youtube_id": "BkWB6Swizco",
     "uploaded_at": "2026-12-16T18:19:58+00:00"
+  },
+  {
+    "run": "20261216-220138",
+    "status": "uploaded",
+    "topic": "Neutron Star Material vs Black Hole Event Horizon Density",
+    "language": "Tamil",
+    "category": "space_science",
+    "slot": null,
+    "kind": "short",
+    "started_at": "2026-12-16T22:01:38+00:00",
+    "episode": 31,
+    "pillar": "space_science",
+    "format": "versus",
+    "visual_style": "cinematic photo",
+    "kids": false,
+    "voice": "ta-IN-ValluvarNeural",
+    "caption_style": "head",
+    "edit_style": "teal_orange|horzopen",
+    "template": "versus",
+    "title": "\u0ba8\u0bc2\u0b9f\u0bcd\u0bb0\u0bcb\u0ba9\u0bcd \u0bb8\u0bcd\u0b9f\u0bbe\u0bb0\u0bcd vs \u0baa\u0bbf\u0bb3\u0bbe\u0b95\u0bcd \u0bb9\u0bcb\u0bb2\u0bcd \u0b85\u0b9f\u0bb0\u0bcd\u0ba4\u0bcd\u0ba4\u0bbf",
+    "seconds": 28.7,
+    "render_sec": 219,
+    "youtube_id": "9R1vwck20wA",
+    "uploaded_at": "2026-12-16T22:05:23+00:00"
   }
 ]
