@@ -713,5 +713,29 @@
     "edit_style": "teal_orange|mixed",
     "template": null,
     "error": "chapter 2 failed"
+  },
+  {
+    "run": "20261216-071120",
+    "status": "uploaded",
+    "topic": "SIP in NIFTY 50 vs SIP in Nasdaq100",
+    "language": "Tamil",
+    "category": "trending",
+    "slot": null,
+    "kind": "long",
+    "started_at": "2026-12-16T07:11:20+00:00",
+    "episode": null,
+    "pillar": null,
+    "format": "countdown",
+    "visual_style": "cute 3D cartoon",
+    "kids": false,
+    "voice": "ta-IN-ValluvarNeural",
+    "caption_style": "long",
+    "edit_style": "teal_orange|cut",
+    "template": null,
+    "title": "Nifty 50 vs Nasdaq 100 SIP: \u0b8e\u0ba4\u0bbf\u0bb2\u0bcd \u0bae\u0bc1\u0ba4\u0bb2\u0bc0\u0b9f\u0bc1 \u0b9a\u0bc6\u0baf\u0bcd\u0ba4\u0bbe\u0bb2\u0bcd \u0bb2\u0bbe\u0baa\u0bae\u0bcd?",
+    "seconds": 395.4,
+    "render_sec": 480,
+    "youtube_id": "AmprbXMxKmo",
+    "uploaded_at": "2026-12-16T07:19:29+00:00"
   }
 ]
