@@ -833,5 +833,29 @@
     "render_sec": 1041,
     "youtube_id": "N3jcjlByeeE",
     "uploaded_at": "2026-12-17T07:19:43+00:00"
+  },
+  {
+    "run": "20261217-120214",
+    "status": "uploaded",
+    "topic": "The Doorway Effect: Why You Forget Why You Entered a Room",
+    "language": "English",
+    "category": "relatable",
+    "slot": null,
+    "kind": "short",
+    "started_at": "2026-12-17T12:02:14+00:00",
+    "episode": 32,
+    "pillar": "relatable",
+    "format": "myth_vs_fact",
+    "visual_style": "comic book",
+    "kids": false,
+    "voice": "en-US-AndrewMultilingualNeural",
+    "caption_style": "boxed",
+    "edit_style": "teal_orange|mixed",
+    "template": null,
+    "title": "Why Doorways Secretly Wipe Your Brain",
+    "seconds": 57.2,
+    "render_sec": 388,
+    "youtube_id": "oSKvmbwMysI",
+    "uploaded_at": "2026-12-17T12:08:47+00:00"
   }
 ]
