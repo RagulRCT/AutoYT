@@ -905,5 +905,29 @@
     "render_sec": 1312,
     "youtube_id": "rh7wOrxUDCw",
     "uploaded_at": "2026-12-17T22:24:03+00:00"
+  },
+  {
+    "run": "20261218-070202",
+    "status": "uploaded",
+    "topic": "Why Wi-Fi Uses 2.4 GHz and 5 GHz Frequencies and Which One You Should Actually Use",
+    "language": "English",
+    "category": "science_explained",
+    "slot": null,
+    "kind": "long",
+    "started_at": "2026-12-18T07:02:02+00:00",
+    "episode": null,
+    "pillar": "science_explained",
+    "format": "long_explainer",
+    "visual_style": "papercraft",
+    "kids": false,
+    "voice": "en-US-AndrewMultilingualNeural",
+    "caption_style": "long",
+    "edit_style": "teal_orange|mixed",
+    "template": null,
+    "title": "Why Wi-Fi Uses 2.4 and 5 GHz (And Which to Use)",
+    "seconds": 325.1,
+    "render_sec": 1275,
+    "youtube_id": "Mg610Wb7yHY",
+    "uploaded_at": "2026-12-18T07:23:27+00:00"
   }
 ]
