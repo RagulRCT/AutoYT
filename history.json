@@ -964,5 +964,29 @@
     "render_sec": 1763,
     "youtube_id": "V4mP27falzM",
     "uploaded_at": "2026-12-18T18:31:21+00:00"
+  },
+  {
+    "run": "20261218-220138",
+    "status": "uploaded",
+    "topic": "Timeline of humanity's first images of a black hole: From Einstein's 1915 equations to the 2019 M87 photo",
+    "language": "Tamil",
+    "category": "space_science",
+    "slot": null,
+    "kind": "short",
+    "started_at": "2026-12-18T22:01:38+00:00",
+    "episode": 34,
+    "pillar": "space_science",
+    "format": "timeline",
+    "visual_style": "neon sci-fi",
+    "kids": false,
+    "voice": "ta-IN-ValluvarNeural",
+    "caption_style": "boxed",
+    "edit_style": "teal_orange|cut",
+    "template": null,
+    "title": "Einstein Equation-um M87 Black Hole Photo-vum",
+    "seconds": 44.6,
+    "render_sec": 512,
+    "youtube_id": "DKboNzywFYs",
+    "uploaded_at": "2026-12-18T22:10:14+00:00"
   }
 ]
