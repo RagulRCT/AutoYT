@@ -940,5 +940,29 @@
     "kind": "long",
     "started_at": "2026-12-18T12:01:41+00:00",
     "error": "list indices must be integers or slices, not str"
+  },
+  {
+    "run": "20261218-180150",
+    "status": "uploaded",
+    "topic": "The Feynman Technique: How to Learn Any Complex Subject Fast",
+    "language": "Tamil",
+    "category": "evidence-based study",
+    "slot": null,
+    "kind": "long",
+    "started_at": "2026-12-18T18:01:50+00:00",
+    "episode": null,
+    "pillar": "learn_skill",
+    "format": "long_explainer",
+    "visual_style": "vintage documentary",
+    "kids": false,
+    "voice": "ta-IN-ValluvarNeural",
+    "caption_style": "long",
+    "edit_style": "teal_orange|slideup",
+    "template": null,
+    "title": "\u0b95\u0bb7\u0bcd\u0b9f\u0bae\u0bbe\u0ba9 \u0bb5\u0bbf\u0bb7\u0baf\u0ba4\u0bcd\u0ba4\u0bc8\u0baf\u0bc1\u0bae\u0bcd \u0b88\u0bb8\u0bbf\u0baf\u0bbe \u0baa\u0b9f\u0bbf\u0b95\u0bcd\u0b95\u0bb2\u0bbe\u0bae\u0bcd: \u0b83\u0baa\u0bc6\u0baf\u0bcd\u0ba9\u0bcd\u0bae\u0bc7\u0ba9\u0bcd \u0b9f\u0bc6\u0b95\u0bcd\u0ba9\u0bbf\u0b95\u0bcd!",
+    "seconds": 410.5,
+    "render_sec": 1763,
+    "youtube_id": "V4mP27falzM",
+    "uploaded_at": "2026-12-18T18:31:21+00:00"
   }
 ]
