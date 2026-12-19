@@ -1012,5 +1012,29 @@
     "render_sec": 822,
     "youtube_id": "b_czMciKRT0",
     "uploaded_at": "2026-12-19T07:15:46+00:00"
+  },
+  {
+    "run": "20261219-120148",
+    "status": "uploaded",
+    "topic": "How to Read a Textbook 2x Faster Using Active Recall",
+    "language": "English",
+    "category": "study skills",
+    "slot": null,
+    "kind": "long",
+    "started_at": "2026-12-19T12:01:48+00:00",
+    "episode": null,
+    "pillar": "learn_skill",
+    "format": "long_explainer",
+    "visual_style": "museum macro",
+    "kids": false,
+    "voice": "en-US-AndrewMultilingualNeural",
+    "caption_style": "long",
+    "edit_style": "teal_orange|mixed",
+    "template": null,
+    "title": "How to Read Textbooks 2x Faster (and Actually Remember Them)",
+    "seconds": 359.1,
+    "render_sec": 1110,
+    "youtube_id": "VL0WbIi5EPw",
+    "uploaded_at": "2026-12-19T12:20:24+00:00"
   }
 ]
