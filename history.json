@@ -1036,5 +1036,29 @@
     "render_sec": 1110,
     "youtube_id": "VL0WbIi5EPw",
     "uploaded_at": "2026-12-19T12:20:24+00:00"
+  },
+  {
+    "run": "20261219-180142",
+    "status": "uploaded",
+    "topic": "The Permanent Stamp Left on the Moon by ISRO's Pragyan Rover",
+    "language": "Tamil",
+    "category": "india_pride",
+    "slot": null,
+    "kind": "short",
+    "started_at": "2026-12-19T18:01:42+00:00",
+    "episode": 35,
+    "pillar": "india_pride",
+    "format": "quiz_challenge",
+    "visual_style": "neon sci-fi",
+    "kids": false,
+    "voice": "ta-IN-ValluvarNeural",
+    "caption_style": "head",
+    "edit_style": "teal_orange|cut",
+    "template": "quiz",
+    "title": "\u0ba8\u0bbf\u0bb2\u0bb5\u0bbf\u0bb2\u0bcd \u0b85\u0bb4\u0bbf\u0baf\u0bbe\u0ba4 \u0b87\u0ba8\u0bcd\u0ba4\u0bbf\u0baf \u0bae\u0bc1\u0ba4\u0bcd\u0ba4\u0bbf\u0bb0\u0bc8 \u0b8e\u0ba4\u0bc1? Pragyan Rover Secret!",
+    "seconds": 42.1,
+    "render_sec": 275,
+    "youtube_id": "YVXdbGnvFZQ",
+    "uploaded_at": "2026-12-19T18:06:22+00:00"
   }
 ]
