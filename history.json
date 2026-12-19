@@ -988,5 +988,29 @@
     "render_sec": 512,
     "youtube_id": "DKboNzywFYs",
     "uploaded_at": "2026-12-18T22:10:14+00:00"
+  },
+  {
+    "run": "20261219-070155",
+    "status": "uploaded",
+    "topic": "How Smoke Detectors Really Work: Photoelectric vs Ionization",
+    "language": "English",
+    "category": "home safety",
+    "slot": null,
+    "kind": "long",
+    "started_at": "2026-12-19T07:01:55+00:00",
+    "episode": null,
+    "pillar": "how_things_work",
+    "format": "long_explainer",
+    "visual_style": "watercolor",
+    "kids": false,
+    "voice": "en-US-AndrewMultilingualNeural",
+    "caption_style": "long",
+    "edit_style": "teal_orange|slideup",
+    "template": null,
+    "title": "Smoke Detectors: Photoelectric vs Ionization Explained",
+    "seconds": 393.0,
+    "render_sec": 822,
+    "youtube_id": "b_czMciKRT0",
+    "uploaded_at": "2026-12-19T07:15:46+00:00"
   }
 ]
