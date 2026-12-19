@@ -1060,5 +1060,25 @@
     "render_sec": 275,
     "youtube_id": "YVXdbGnvFZQ",
     "uploaded_at": "2026-12-19T18:06:22+00:00"
+  },
+  {
+    "run": "20261219-220141",
+    "status": "failed",
+    "topic": "Black holes act like cosmic vacuum cleaners sucking in everything around them",
+    "language": "Tamil",
+    "category": "space_science",
+    "slot": null,
+    "kind": "short",
+    "started_at": "2026-12-19T22:01:41+00:00",
+    "episode": 36,
+    "pillar": "space_science",
+    "format": "myth_vs_fact",
+    "visual_style": "neon sci-fi",
+    "kids": false,
+    "voice": "ta-IN-ValluvarNeural",
+    "caption_style": "head",
+    "edit_style": "teal_orange|mixed",
+    "template": "myth",
+    "error": "'narration'"
   }
 ]
