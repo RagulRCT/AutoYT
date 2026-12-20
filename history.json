@@ -1080,5 +1080,29 @@
     "edit_style": "teal_orange|mixed",
     "template": "myth",
     "error": "'narration'"
+  },
+  {
+    "run": "20261220-070212",
+    "status": "uploaded",
+    "topic": "How Credit Card Interest Compounds: The True Cost of Minimum Payments",
+    "language": "English",
+    "category": "money_basics",
+    "slot": null,
+    "kind": "long",
+    "started_at": "2026-12-20T07:02:12+00:00",
+    "episode": null,
+    "pillar": "money_basics",
+    "format": "long_explainer",
+    "visual_style": "cinematic photo",
+    "kids": false,
+    "voice": "en-US-AndrewMultilingualNeural",
+    "caption_style": "long",
+    "edit_style": "teal_orange|mixed",
+    "template": null,
+    "title": "Why Minimum Payments Keep You in Debt Forever",
+    "seconds": 328.5,
+    "render_sec": 834,
+    "youtube_id": "q4NGqyWAuSE",
+    "uploaded_at": "2026-12-20T07:16:10+00:00"
   }
 ]
