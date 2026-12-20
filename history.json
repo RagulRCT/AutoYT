@@ -1104,5 +1104,29 @@
     "render_sec": 834,
     "youtube_id": "q4NGqyWAuSE",
     "uploaded_at": "2026-12-20T07:16:10+00:00"
+  },
+  {
+    "run": "20261220-120225",
+    "status": "uploaded",
+    "topic": "How Zero and the Decimal System Transformed Global Mathematics from Ancient India",
+    "language": "English",
+    "category": "history_india",
+    "slot": null,
+    "kind": "long",
+    "started_at": "2026-12-20T12:02:25+00:00",
+    "episode": null,
+    "pillar": "history_india",
+    "format": "long_explainer",
+    "visual_style": "papercraft",
+    "kids": false,
+    "voice": "en-US-AndrewMultilingualNeural",
+    "caption_style": "long",
+    "edit_style": "teal_orange|cut",
+    "template": null,
+    "title": "How Ancient India Invented Zero and Changed Math Forever",
+    "seconds": 389.2,
+    "render_sec": 1354,
+    "youtube_id": "cLIatERjyN0",
+    "uploaded_at": "2026-12-20T12:25:05+00:00"
   }
 ]
