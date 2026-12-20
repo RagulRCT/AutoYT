@@ -1128,5 +1128,29 @@
     "render_sec": 1354,
     "youtube_id": "cLIatERjyN0",
     "uploaded_at": "2026-12-20T12:25:05+00:00"
+  },
+  {
+    "run": "20261220-180618",
+    "status": "uploaded",
+    "topic": "How Noise-Canceling Headphones Actually Work: The Physics of Sound Destruction",
+    "language": "English",
+    "category": "science_explained",
+    "slot": null,
+    "kind": "long",
+    "started_at": "2026-12-20T18:06:18+00:00",
+    "episode": null,
+    "pillar": "science_explained",
+    "format": "long_explainer",
+    "visual_style": "museum macro",
+    "kids": false,
+    "voice": "en-US-AndrewMultilingualNeural",
+    "caption_style": "long",
+    "edit_style": "teal_orange|mixed",
+    "template": null,
+    "title": "How Noise-Canceling Headphones Actually Destroy Sound",
+    "seconds": 343.6,
+    "render_sec": 1539,
+    "youtube_id": "GCadLu60Gvg",
+    "uploaded_at": "2026-12-20T18:32:04+00:00"
   }
 ]
