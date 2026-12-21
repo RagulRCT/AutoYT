@@ -1211,5 +1211,29 @@
     "render_sec": 1270,
     "youtube_id": "duePe1m8vQw",
     "uploaded_at": "2026-12-21T12:23:49+00:00"
+  },
+  {
+    "run": "20261221-180149",
+    "status": "uploaded",
+    "topic": "How Lithium-Ion Phone Batteries Degrade and the Simple Habits That Stop It",
+    "language": "English",
+    "category": "how_things_work",
+    "slot": null,
+    "kind": "long",
+    "started_at": "2026-12-21T18:01:49+00:00",
+    "episode": null,
+    "pillar": "how_things_work",
+    "format": "long_explainer",
+    "visual_style": "flat infographic",
+    "kids": false,
+    "voice": "en-US-AndrewMultilingualNeural",
+    "caption_style": "long",
+    "edit_style": "teal_orange|slideleft",
+    "template": null,
+    "title": "Why Your Phone Battery Dies Fast (And How to Fix It)",
+    "seconds": 289.7,
+    "render_sec": 586,
+    "youtube_id": "pB3PP9Qwafw",
+    "uploaded_at": "2026-12-21T18:11:41+00:00"
   }
 ]
