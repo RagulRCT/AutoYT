@@ -1235,5 +1235,29 @@
     "render_sec": 586,
     "youtube_id": "pB3PP9Qwafw",
     "uploaded_at": "2026-12-21T18:11:41+00:00"
+  },
+  {
+    "run": "20261221-220146",
+    "status": "uploaded",
+    "topic": "How the Indus Valley Civilization Engineered the First Underground Sewage and Grid Cities",
+    "language": "English",
+    "category": "urban planning",
+    "slot": null,
+    "kind": "long",
+    "started_at": "2026-12-21T22:01:46+00:00",
+    "episode": null,
+    "pillar": "history_india",
+    "format": "long_explainer",
+    "visual_style": "museum macro",
+    "kids": false,
+    "voice": "en-US-AndrewMultilingualNeural",
+    "caption_style": "long",
+    "edit_style": "teal_orange|cut",
+    "template": null,
+    "title": "The 4,500-Year-Old Grid Cities with Underground Plumbing",
+    "seconds": 374.9,
+    "render_sec": 1299,
+    "youtube_id": "BJrR_y4lGDI",
+    "uploaded_at": "2026-12-21T22:23:30+00:00"
   }
 ]
