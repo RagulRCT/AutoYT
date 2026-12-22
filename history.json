@@ -1307,5 +1307,29 @@
     "render_sec": 1644,
     "youtube_id": "gidwLZ4IYFY",
     "uploaded_at": "2026-12-22T12:29:23+00:00"
+  },
+  {
+    "run": "20261222-180151",
+    "status": "uploaded",
+    "topic": "The Leitner System: How Spaced Repetition Flashcards Actually Work to Lock Information Into Long-Term Memory",
+    "language": "English",
+    "category": "memory & study",
+    "slot": null,
+    "kind": "long",
+    "started_at": "2026-12-22T18:01:51+00:00",
+    "episode": null,
+    "pillar": "learn_skill",
+    "format": "long_explainer",
+    "visual_style": "comic book",
+    "kids": false,
+    "voice": "en-US-AndrewMultilingualNeural",
+    "caption_style": "long",
+    "edit_style": "teal_orange|mixed",
+    "template": null,
+    "title": "The Leitner System: How Flashcards Hack Your Memory",
+    "seconds": 293.6,
+    "render_sec": 649,
+    "youtube_id": "WCDuMH2i4Xw",
+    "uploaded_at": "2026-12-22T18:12:47+00:00"
   }
 ]
