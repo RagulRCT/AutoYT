@@ -1331,5 +1331,29 @@
     "render_sec": 649,
     "youtube_id": "WCDuMH2i4Xw",
     "uploaded_at": "2026-12-22T18:12:47+00:00"
+  },
+  {
+    "run": "20261222-220149",
+    "status": "uploaded",
+    "topic": "How Capacitive Touchscreens Really Work: The Physics Under Your Fingers",
+    "language": "English",
+    "category": "everyday tech",
+    "slot": null,
+    "kind": "long",
+    "started_at": "2026-12-22T22:01:49+00:00",
+    "episode": null,
+    "pillar": "how_things_work",
+    "format": "long_explainer",
+    "visual_style": "museum macro",
+    "kids": false,
+    "voice": "en-US-AndrewMultilingualNeural",
+    "caption_style": "long",
+    "edit_style": "teal_orange|mixed",
+    "template": null,
+    "title": "How Capacitive Touchscreens Really Work: The Physics Under Your Fingers",
+    "seconds": 304.4,
+    "render_sec": 744,
+    "youtube_id": "aUD1nz9MhtE",
+    "uploaded_at": "2026-12-22T22:14:23+00:00"
   }
 ]
