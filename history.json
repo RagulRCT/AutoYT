@@ -1403,5 +1403,29 @@
     "render_sec": 190,
     "youtube_id": "JfQkhKeSYAE",
     "uploaded_at": "2026-12-23T12:05:04+00:00"
+  },
+  {
+    "run": "20261223-124110",
+    "status": "uploaded",
+    "topic": "chatgpt Skydive latest. Make it real and intriguing",
+    "language": "English",
+    "category": "trending",
+    "slot": null,
+    "kind": "short",
+    "started_at": "2026-12-23T12:41:10+00:00",
+    "episode": 39,
+    "pillar": null,
+    "format": "rapid_fire",
+    "visual_style": "cute 3D cartoon",
+    "kids": false,
+    "voice": "en-US-AndrewMultilingualNeural",
+    "caption_style": "head",
+    "edit_style": "teal_orange|fade",
+    "template": "growth",
+    "title": "ChatGPT Just Hit 3 Billion Users! How?!",
+    "seconds": 40.1,
+    "render_sec": 182,
+    "youtube_id": "Sw_HVnffPb0",
+    "uploaded_at": "2026-12-23T12:44:20+00:00"
   }
 ]
