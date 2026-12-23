@@ -171,7 +171,7 @@
       "hint": "whatever is trending today (use the Google Trends list) turned into a safe, verifiable explainer; no politics, tragedies or crime"
     }
   },
-  "long_weight": 0.5,
+  "long_weight": 0.25,
   "long": {
     "scenes": 22,
     "duration_target_sec": 360,
