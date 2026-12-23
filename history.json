@@ -1355,5 +1355,29 @@
     "render_sec": 744,
     "youtube_id": "aUD1nz9MhtE",
     "uploaded_at": "2026-12-22T22:14:23+00:00"
+  },
+  {
+    "run": "20261223-071517",
+    "status": "uploaded",
+    "topic": "How GPS Calculates Your Exact Position: Trilateration vs Triangulation",
+    "language": "English",
+    "category": "science_explained",
+    "slot": null,
+    "kind": "long",
+    "started_at": "2026-12-23T07:15:17+00:00",
+    "episode": null,
+    "pillar": "science_explained",
+    "format": "long_explainer",
+    "visual_style": "flat infographic",
+    "kids": false,
+    "voice": "en-US-AndrewMultilingualNeural",
+    "caption_style": "long",
+    "edit_style": "teal_orange|dissolve",
+    "template": null,
+    "title": "How GPS Knows Where You Are: Trilateration Explained",
+    "seconds": 314.2,
+    "render_sec": 1018,
+    "youtube_id": "nCWCLpyXGiQ",
+    "uploaded_at": "2026-12-23T07:32:22+00:00"
   }
 ]
