@@ -1379,5 +1379,29 @@
     "render_sec": 1018,
     "youtube_id": "nCWCLpyXGiQ",
     "uploaded_at": "2026-12-23T07:32:22+00:00"
+  },
+  {
+    "run": "20261223-120147",
+    "status": "uploaded",
+    "topic": "Scale comparison: If the Sun were the size of a basketball, where would Earth be?",
+    "language": "English",
+    "category": "trending",
+    "slot": null,
+    "kind": "short",
+    "started_at": "2026-12-23T12:01:47+00:00",
+    "episode": 38,
+    "pillar": "trending",
+    "format": "scale_comparison",
+    "visual_style": "museum macro",
+    "kids": false,
+    "voice": "en-US-AndrewMultilingualNeural",
+    "caption_style": "head",
+    "edit_style": "teal_orange|cut",
+    "template": "scale",
+    "title": "If the Sun Was a Basketball",
+    "seconds": 33.1,
+    "render_sec": 190,
+    "youtube_id": "JfQkhKeSYAE",
+    "uploaded_at": "2026-12-23T12:05:04+00:00"
   }
 ]
