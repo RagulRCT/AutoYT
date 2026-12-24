@@ -1499,5 +1499,16 @@
     "render_sec": 146,
     "youtube_id": "0CYqPHzLCf4",
     "uploaded_at": "2026-12-24T05:38:49+00:00"
+  },
+  {
+    "run": "20261224-070152",
+    "status": "failed",
+    "topic": null,
+    "language": "English",
+    "category": "?",
+    "slot": null,
+    "kind": "short",
+    "started_at": "2026-12-24T07:01:52+00:00",
+    "error": "list indices must be integers or slices, not str"
   }
 ]
