@@ -1558,5 +1558,29 @@
     "render_sec": 491,
     "youtube_id": "lcepyfKJD5Q",
     "uploaded_at": "2026-12-24T10:06:23+00:00"
+  },
+  {
+    "run": "20261224-120150",
+    "status": "uploaded",
+    "topic": "Top 5 Fluffy Winter Animals That Change Color in the Snow",
+    "language": "English",
+    "category": "kids",
+    "slot": null,
+    "kind": "short",
+    "started_at": "2026-12-24T12:01:50+00:00",
+    "episode": null,
+    "pillar": "kids",
+    "format": "countdown",
+    "visual_style": "cute 3D cartoon",
+    "kids": true,
+    "voice": "en-US-AnaNeural",
+    "caption_style": "head",
+    "edit_style": "teal_orange|mixed",
+    "template": "countdown",
+    "title": "Top 5 Fluffy Winter Animals That Change Color in the Snow",
+    "seconds": 55.5,
+    "render_sec": 217,
+    "youtube_id": "YXKqFXsPoGk",
+    "uploaded_at": "2026-12-24T12:05:32+00:00"
   }
 ]
