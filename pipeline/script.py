@@ -2,7 +2,7 @@ from .util import llm_json
 from .topics import FORMATS
 
 LANG = {
- "Tamil": "Write in natural, modern SPOKEN Tamil (Tamil script) like a top Tamil YouTuber: short punchy sentences, everyday words, not bookish or formal Tamil. Keep unavoidable technical names in Tamil script. Write small numbers as Tamil words when natural. NEVER use English/Latin letters, symbols (%, ₹, &, +, /), emojis or brackets in the narration: spell everything out in Tamil script (e.g. 'சதவீதம்', 'ரூபாய்', 'ஏ.ஐ' as 'செயற்கை நுண்ணறிவு'); use commas and full stops so the voice breathes naturally; keep sentences under 12 words.",
+ "Tamil": "Write in natural, modern SPOKEN Tamil (Tamil script) like a top Tamil YouTuber: short punchy sentences, everyday words, not bookish or formal Tamil. Keep unavoidable technical names in Tamil script. Write small numbers as Tamil words when natural. Use only Tamil words (no Hindi or Sanskrit-heavy words where a common Tamil word exists). NEVER use English/Latin letters, symbols (%, ₹, &, +, /), emojis or brackets in the narration: spell everything out in Tamil script (e.g. 'சதவீதம்', 'ரூபாய்', 'ஏ.ஐ' as 'செயற்கை நுண்ணறிவு'); use commas and full stops so the voice breathes naturally; keep sentences under 12 words.",
  "English": "Write in punchy conversational English at a 7th-grade reading level.",
 }
 SCHEMA = ('{"title": str (<=70 chars, in the video language, curiosity-driven, never a lie), "thumb_text": str (MAX 4 words in the video language: a number, a shocking word or a burning question, e.g. "WHY IT VANISHED?"; never a full sentence), '

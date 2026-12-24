@@ -32,13 +32,13 @@ def _pcm(mp3, t0, t1):
 
 GEM_MODELS = ("gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview", "gemini-2.5-flash-preview-tts")
 
-def _gem_synth(text, voice, tempo, outdir, i):
+def _gem_synth(text, voice, tempo, outdir, i, lang="ta-IN"):
     """Gemini TTS (far more natural than edge-tts for Tamil). Plain text only: any instruction text gets read aloud.
     Returns (pcm bytes at SR, word timings estimated from character counts over the trimmed speech)."""
     import base64, json, re, time, urllib.request, urllib.error
     key = os.environ["GEMINI_API_KEY"]; last = None
     body = json.dumps({"contents": [{"parts": [{"text": text}]}], "generationConfig": {"responseModalities": ["AUDIO"],
-            "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}}).encode()
+            "speechConfig": {"languageCode": lang, "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}}).encode()
     for attempt in range(3):
         for m in GEM_MODELS:
             try:
