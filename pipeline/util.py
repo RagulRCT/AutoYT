@@ -29,7 +29,10 @@ def load_config():
 
 def history():
     p = os.path.join(ROOT, "history.json")
-    return json.load(open(p)) if os.path.exists(p) else []
+    if not os.path.exists(p): return []
+    try: return json.load(open(p))
+    except Exception as e:   # corrupt file (e.g. merge-conflict markers): keep a copy, start clean rather than crash every run
+        print("  WARNING history.json unreadable, starting fresh:", str(e)[:80]); os.replace(p, p + ".corrupt"); return []
 
 def save_history(h):
     p = os.path.join(ROOT, "history.json"); tmp = p + ".tmp"

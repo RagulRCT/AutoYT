@@ -60,7 +60,10 @@ def main():
         from pipeline import analytics
         cand = [k for k in templates.KINDS if k not in recent_t] or list(templates.KINDS)
         tkind = random.choices(cand, [analytics.weight(hist[:-1], k) for k in cand])[0] if (not is_long and random.random() < cfg.get("template_weight", 0.5)) else None
-        topic = (topics.manual_topic(cfg, hist[:-1], a.topic, category) if a.topic else topics.pick_long_topic(cfg, hist[:-1], language, category)) if is_long else topics.manual_topic(cfg, hist[:-1], a.topic, category) if a.topic else topics.pick_topic(cfg, hist[:-1], language, category, templates.KINDS[tkind] if tkind else None)
+        try:
+            topic = (topics.manual_topic(cfg, hist[:-1], a.topic, category) if a.topic else topics.pick_long_topic(cfg, hist[:-1], language, category)) if is_long else topics.manual_topic(cfg, hist[:-1], a.topic, category) if a.topic else topics.pick_topic(cfg, hist[:-1], language, category, templates.KINDS[tkind] if tkind else None)
+        except Exception as e:
+            print('  topic LLM failed, using evergreen fallback topic:', str(e)[:100]); topic = topics.fallback_topic(cfg, hist[:-1], language); tkind = None
         tdata = None
         if tkind:
             try: tdata = templates.plan(tkind, topic); print("  template:", tkind, json.dumps(tdata)[:200])
@@ -71,7 +74,15 @@ def main():
         rec.update(pillar=topic.get("pillar"), topic=topic["topic"], category=category, format=topic["format"], visual_style=topic["visual_style"], kids=topic["kids"], voice=cfg["_voice"], caption_style=cfg["_cap"], edit_style=cfg["_look"]["label"]); save_rec(hist, rec); print("  ->", topic)
         if tkind: cfg["_cap"] = "head"; rec["caption_style"] = "head"
         rec["template"] = tkind
-        print("[2/6] script"); s = scr.write_long_script(cfg, topic, language) if is_long else scr.write_script(cfg, topic, language, json.dumps(tdata) if tkind else None)
+        print("[2/6] script")
+        for _try in range(2):
+            try:
+                s = scr.write_long_script(cfg, topic, language) if is_long else scr.write_script(cfg, topic, language, json.dumps(tdata) if tkind else None)
+                s = scr.normalize(s, topic); break
+            except Exception as e:
+                print("  script attempt failed:", str(e)[:120])
+                if _try: raise
+                time.sleep(20)
         json.dump({"topic": topic, "script": s}, open(os.path.join(d, "meta.json"), "w"), indent=2, ensure_ascii=False)
         rec["title"] = s["title"]; save_rec(hist, rec)
         imgs = None
@@ -98,15 +109,19 @@ def main():
             if total < cfg["long"]["min_sec"]: print(f"  WARNING: long video is only {total:.0f}s (< {cfg['long']['min_sec']}s)")
             json.dump({"topic": topic, "script": s}, open(os.path.join(d, "meta.json"), "w"), indent=2, ensure_ascii=False)
         print("[5/6] edit"); mp4 = edit.render(cfg, imgs, sc, total, wav, d, os.path.join(d, "final.mp4"))
-        thumbnail.make(cfg, s, imgs, os.path.join(d, "thumb.jpg"), language)
+        try: thumbnail.make(cfg, s, imgs, os.path.join(d, "thumb.jpg"), language)
+        except Exception as e: print("  thumbnail failed, uploading without a custom one:", str(e)[:100])
         rec.update(status="ready", seconds=round(total, 1), render_sec=round(time.time() - t0)); save_rec(hist, rec)
         if cfg["upload_enabled"] and (cfg.get("auto_publish") or not cfg.get("review_before_upload")) and not a.no_upload:
             print("[6/6] upload"); from pipeline import upload
-            try:
-                rec["youtube_id"] = upload.upload(cfg, s, mp4, os.path.join(d, "thumb.jpg"), topic["kids"], language, is_long)
-                rec.update(status="uploaded", uploaded_at=utc_now()); print("https://youtu.be/" + rec["youtube_id"])
-            except Exception as e:
-                rec.update(status="upload_failed", error=str(e)); print("UPLOAD FAILED", e)
+            for _u in range(3):
+                try:
+                    rec["youtube_id"] = upload.upload(cfg, s, mp4, os.path.join(d, "thumb.jpg"), topic["kids"], language, is_long)
+                    rec.update(status="uploaded", uploaded_at=utc_now()); print("https://youtu.be/" + rec["youtube_id"]); break
+                except Exception as e:
+                    rec.update(status="upload_failed", error=str(e)[:300]); print("UPLOAD FAILED", _u + 1, e)
+                    if "quota" in str(e).lower() or "403" in str(e) or "401" in str(e): break   # retrying won't help
+                    time.sleep(30)
         else: print("[6/6] upload skipped")
         save_rec(hist, rec); print("DONE", mp4)
     except Exception as e:

@@ -81,9 +81,9 @@ def pick_topic(cfg, hist, language, category=None, want_fmt=None):
               "Score each 1-10: curiosity, visual (easy to illustrate), appeal (broad), money (advertiser-friendly, high-RPM audience), accuracy (how sure every claim is true; <8 if shaky).\n"
               f'Return JSON: {{"candidates":[{{"topic":str,"category":str (short label),"kids":bool (true only if genuinely made for children aged 4-9),"hook":str,"visual_style":one of {styles},'
               '"curiosity":int,"visual":int,"appeal":int,"money":int,"accuracy":int,"why":str}]}')
-    c = llm_json(prompt)["candidates"]
+    c = [x for x in llm_json(prompt)["candidates"] if isinstance(x, dict) and x.get("topic")]
     ok = [x for x in c if x.get("accuracy", 0) >= 8 and not _dup(x["topic"], done)] or [x for x in c if not _dup(x["topic"], done)] or c
-    best = max(ok, key=lambda x: x["curiosity"] * 2 + x["visual"] + x["appeal"] + x.get("money", 5) + x["accuracy"])
+    best = max(ok, key=lambda x: x.get("curiosity", 5) * 2 + x.get("visual", 5) + x.get("appeal", 5) + x.get("money", 5) + x.get("accuracy", 5))
     cat = (category or best.get("category") or "trending").strip().lower()
     return {"topic": best["topic"], "hook": best.get("hook", ""), "why_trending": best.get("why", ""), "category": cat, "format": fmt,
             "pillar": pillar, "kids": bool(best.get("kids")) or pillar == "kids" or "kids" in cat, "visual_style": pick_style(cfg, hist, best.get("visual_style")),
@@ -109,3 +109,15 @@ def pick_long_topic(cfg, hist, language, category=None):
     best = max(ok, key=lambda x: x["search_demand"] + x["usefulness"] * 2 + x["accuracy"])
     return {"topic": best["topic"], "hook": best.get("hook", ""), "why_trending": "", "category": (category or best.get("category") or pillar).lower(), "format": "long_explainer", "pillar": pillar,
             "kids": False, "visual_style": pick_style(cfg, hist), "scores": {k: best.get(k) for k in ("search_demand", "usefulness", "accuracy")}}
+
+
+FALLBACK = ["Why the sky is blue but sunsets are red", "How a black hole is born", "The size of the observable universe", "Why Indian trains run on time zones nobody notices",
+            "How a vaccine teaches your body", "Why we dream", "How GPS knows where you are", "What happens inside a lightning bolt", "Why the Moon always shows one face",
+            "How the Great Pyramid was really built", "The speed of light explained with a road trip", "Why onions make you cry", "How a rocket escapes Earth",
+            "How Chandrayaan-3 landed on the Moon", "Why the ocean is salty", "How the human heart pumps 100,000 times a day", "How a magnet works",
+            "Why Mars is red", "How honey bees make honey", "How compound interest quietly builds wealth"]
+def fallback_topic(cfg, hist, language):
+    """No LLM available: still ship something good from an evergreen list (never repeats while unused ones remain)."""
+    done = [h.get("topic") or "" for h in hist]
+    left = [t for t in FALLBACK if not _dup(t, done)] or FALLBACK
+    t = random.choice(left); return manual_topic(cfg, hist, t, "science")

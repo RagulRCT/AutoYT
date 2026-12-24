@@ -156,11 +156,21 @@ def _one(cfg, i, sc, seen, outdir):
             except Exception as e: print(f"  scene {i + 1}: provider failed ({str(e)[:70]})")
     raise RuntimeError(f"no valid media for scene {i + 1}")
 
+def _placeholder(i):
+    import random
+    a = [(20 + 40 * ((i * 3) % 4), 40, 90 + 30 * (i % 3)), (90, 30 + 30 * (i % 4), 120), (15, 70 + 20 * (i % 3), 110)][i % 3]
+    w, h = (1920, 1080) if LAND else (1080, 1920)
+    g = Image.linear_gradient("L").resize((w, h)); im = Image.composite(Image.new("RGB", (w, h), (10, 10, 20)), Image.new("RGB", (w, h), a), g)
+    b = io.BytesIO(); im.save(b, "JPEG", quality=90); return b.getvalue()
+
 def make_images(cfg, script, outdir):
     keyed = bool(os.environ.get("CF_ACCOUNT_ID") and os.environ.get("CF_API_TOKEN") or os.environ.get("PEXELS_API_KEY") or os.environ.get("PIXABAY_API_KEY") or os.environ.get("POLLINATIONS_API_KEY"))
     seen = set(); scenes = script["scenes"]; paths = [os.path.join(outdir, f"img{i}.jpg") for i in range(len(scenes))]
     def job(i):
-        jpg, vp = _one(cfg, i, scenes[i], seen, outdir); open(paths[i], "wb").write(jpg); print("media", i + 1, "/", len(scenes), "(video)" if vp else "(image)")
+        try: jpg, vp = _one(cfg, i, scenes[i], seen, outdir)
+        except Exception as e:   # never fail a whole video over one scene: use a clean gradient frame
+            print(f"  scene {i + 1}: using placeholder ({str(e)[:60]})"); jpg, vp = _placeholder(i), None
+        open(paths[i], "wb").write(jpg); print("media", i + 1, "/", len(scenes), "(video)" if vp else "(image)")
     if keyed:
         with ThreadPoolExecutor(8) as ex: list(ex.map(job, range(len(scenes))))
     else:

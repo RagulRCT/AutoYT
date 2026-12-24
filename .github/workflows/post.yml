@@ -18,9 +18,9 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.11", cache: pip }
       - run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-dejavu-core
+          for i in 1 2 3; do sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-dejavu-core && break; sleep 15; done
           fc-cache -f && fc-list | grep -ci "Noto Sans Tamil"
-          pip install -r requirements.txt
+          for i in 1 2 3; do pip install -r requirements.txt && break; sleep 10; done
       - name: Generate and upload
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -47,12 +47,12 @@ jobs:
         run: |
           git config user.name autoyt-bot && git config user.email bot@users.noreply.github.com
           git add history.json && (git diff --cached --quiet || git commit -m "history [skip ci]") 
-          git pull --rebase -q || true; git push || true
+          git pull --rebase -X theirs -q || git rebase --abort || true; git push || true
       - name: Build Pages site
         if: always()
         run: |
           mkdir site && cp docs/*.html site/ && cp config.json site/config.json
-          python3 -c "import json;h=json.load(open('history.json'));[r.pop('error',None) for r in h];json.dump(h[-80:],open('site/history.json','w'))"
+          python3 schedule/site_history.py
       - uses: actions/upload-pages-artifact@v3
         if: always()
         with: { path: site }

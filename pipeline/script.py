@@ -21,8 +21,8 @@ def write_script(cfg, topic, language, visual=None):
               "3. Every scene is a NEW revelation that escalates; concrete numbers and vivid comparisons; zero filler.\n"
               "4. A twist or pattern-interrupt around 65% of the way.\n"
               "5. Final scene delivers the payoff AND echoes the hook so the loop invites a replay; end with a short, SPECIFIC subscribe reason tied to this video (e.g. promise the next mind-blowing one on the same theme), never a generic 'like and subscribe'; vary the wording every video.\n"
-              "5-HINGE. Every scene must pick up from the last words of the previous one ('but', 'so', 'and that is why', a repeated key word) - never a standalone fact; the viewer should feel pulled scene to scene.\n"
-              "5a. SEAMLESS LOOP: write the very last words so they continue grammatically into the first words of scene 1 (the Short replays automatically); never end with a goodbye or sign-off.\n"
+              "5-HINGE. Link every scene to the previous one by IDEA and a short connector ('but', 'so', 'and that is why'), NEVER by repeating the previous scene's last word or phrase: a scene must not begin with words the previous scene just ended with, and no word or phrase may be said twice in a row anywhere (it sounds like an audio glitch when spoken).\n"
+              "5a. LOOP: end on a line that makes the viewer want to re-watch the beginning, but never copy the hook's words; no goodbye or sign-off.\n"
               "5b. Make it unique: unexpected angle, distinctive voice, no stock phrases like 'Did you know' or 'Let's dive in'.\n"
               "5c. PACING MAP: hook (0-2s) -> stakes with a concrete number (2-7s) -> 3-4 escalating beats, each introducing a NEW visual state/reveal that follows from the previous one (7-22s) -> twist/climax with peak contrast (22-28s) -> payoff that loops back into the first line (last 4s). Never let one idea sit longer than ~3 seconds of speech.\n"
               "6. Only verifiable facts; if a number is uncertain say 'about' or leave it out.\n"
@@ -31,7 +31,7 @@ def write_script(cfg, topic, language, visual=None):
     s = llm_json(prompt)
     assert len(s["scenes"]) >= 4, "script too short"
     s = s if visual else fact_check(topic, s, language)
-    return polish(topic, s, language)
+    return dedupe(polish(topic, s, language))
 
 def fact_check(topic, s, language):
     prompt = ("You are a strict fact-checker for a science channel. Check every factual claim in this script "
@@ -100,4 +100,40 @@ def write_long_script(cfg, topic, language):
         scenes += got; prev = got[-1]["narration"]
         print(f"  chapter {j + 1}/{k}: {len(got)} scenes, {sum(len(x['narration'].split()) for x in got)} words")
     o["scenes"] = scenes; o.pop("chapters", None)
-    return o
+    return dedupe(o)
+
+
+import re as _re
+def dedupe(s):
+    """Remove glitchy repeats: a scene starting with the last word(s) of the previous one, or the same word twice in a row."""
+    prev = ""
+    for sc in s["scenes"]:
+        t = sc["narration"].strip(); pw = prev.split()
+        for k in (3, 2, 1):
+            if len(pw) >= k:
+                tail = " ".join(pw[-k:]).strip(" .,!?:;।").lower()
+                if t.lower().lstrip(" .,!?").startswith(tail) and tail:
+                    t = t[len(tail):].lstrip(" .,!?:;।-") if len(t.split()) > k + 3 else t; break
+        w = t.split(); o = []
+        for x in w:
+            if o and x.strip(" .,!?:;।").lower() == o[-1].strip(" .,!?:;।").lower() and x.strip(" .,!?:;।"): o[-1] = x; continue
+            o.append(x)
+        t = " ".join(o)
+        sc["narration"] = t; prev = t
+    return s
+
+
+def normalize(s, topic):
+    """Whatever the LLM returned, make sure every field the pipeline needs exists."""
+    sc = []
+    for x in s.get("scenes") or []:
+        if not isinstance(x, dict) or not str(x.get("narration", "")).strip(): continue
+        x["narration"] = str(x["narration"]).strip(); x.setdefault("chapter", "")
+        x["image_prompt"] = str(x.get("image_prompt") or topic["topic"] + ", " + x["narration"][:80])
+        x["media"] = x.get("media") if x.get("media") in ("stock", "generated") else "stock"
+        x["stock_query"] = str(x.get("stock_query") or " ".join(x["image_prompt"].split()[:3]))
+        sc.append(x)
+    s["scenes"] = sc; s["title"] = str(s.get("title") or topic["topic"])[:95]; s["thumb_text"] = str(s.get("thumb_text") or " ".join(s["title"].split()[:4]))
+    s["description"] = str(s.get("description") or topic["topic"]); s["tags"] = [str(t) for t in (s.get("tags") or []) if t][:15]
+    assert len(sc) >= 3, "script has too few usable scenes"
+    return s
