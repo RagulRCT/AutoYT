@@ -65,7 +65,9 @@ def llm_json(prompt, system="You are a precise assistant. Reply with valid JSON 
     for attempt in range(8):
         limited = 0
         for url, key, model in chain:
-            try: return _chat(url, key, model, system, prompt)
+            try:
+                r = _chat(url, key, model, system, prompt)
+                return {"candidates": r, "scenes": r} if isinstance(r, list) else r   # some models return a bare list
             except urllib.error.HTTPError as e:
                 last = e; body = ""
                 try: body = e.read().decode("utf-8", "ignore")[:160].replace("\n", " ")
