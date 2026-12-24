@@ -1582,5 +1582,29 @@
     "render_sec": 217,
     "youtube_id": "YXKqFXsPoGk",
     "uploaded_at": "2026-12-24T12:05:32+00:00"
+  },
+  {
+    "run": "20261224-180227",
+    "status": "uploaded",
+    "topic": "ISRO's Mars Orbiter Mission cost less than making a Hollywood sci-fi movie",
+    "language": "English",
+    "category": "india_pride",
+    "slot": null,
+    "kind": "short",
+    "started_at": "2026-12-24T18:02:27+00:00",
+    "episode": null,
+    "pillar": "india_pride",
+    "format": "myth_vs_fact",
+    "visual_style": "neon sci-fi",
+    "kids": false,
+    "voice": "en-US-AndrewMultilingualNeural",
+    "caption_style": "boxed",
+    "edit_style": "teal_orange|fadeblack",
+    "template": null,
+    "title": "How ISRO Reached Mars on a Budget",
+    "seconds": 45.7,
+    "render_sec": 429,
+    "youtube_id": "gTGBAvRmAc0",
+    "uploaded_at": "2026-12-24T18:09:43+00:00"
   }
 ]
