@@ -439,7 +439,6 @@ def render(kind, data, marks, total, outdir):
     keep = int(n * 0.92); drift = random.choice([0.0, 0.05, 0.07, -0.05])   # slow push-in / pull-out so no frame ever sits still
     for i in range(n):
         im = fr(i / FPS)
-        ImageDraw.Draw(im).rectangle((0, 1676, int(W * i / n), 1684), fill=(255, 255, 255))   # retention progress bar
         if drift:
             z = 1 + drift * (i / n) if drift > 0 else 1.05 + drift * (i / n) * -1 * -1
             if drift < 0: z = 1.05 - 0.05 * (i / n)

@@ -3,7 +3,7 @@ NOTE: uploads from an un-audited API project are forced private by YouTube."""
 import json, os, urllib.parse, urllib.request, http.server, threading, webbrowser
 from .util import ROOT, http as _http
 SECRET, TOKEN = os.path.join(ROOT, "client_secret.json"), os.path.join(ROOT, "token.json")
-SCOPE = "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/yt-analytics.readonly"   # analytics scope = read-only stats; old tokens without it just skip the feedback loop
+SCOPE = "https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.force-ssl https://www.googleapis.com/auth/yt-analytics.readonly"   # analytics scope = read-only stats; old tokens without it just skip the feedback loop
 
 def _client():
     if os.environ.get("GOOGLE_CLIENT_ID"):   # cloud (GitHub Actions secrets)
@@ -53,3 +53,10 @@ def upload(cfg, script, mp4, thumb=None, kids=False, language='English', long=Fa
         try: set_thumbnail(vid, thumb)
         except Exception as e: print("thumbnail not set (channel must be phone-verified):", e)
     return vid
+
+
+def comment(vid, text):
+    """Post the first comment (a question) as the channel; YouTube's API cannot pin it, but an early owner comment still seeds replies. Needs the force-ssl scope."""
+    at = _access()
+    body = json.dumps({"snippet": {"videoId": vid, "topLevelComment": {"snippet": {"textOriginal": text[:500]}}}}).encode()
+    urllib.request.urlopen(urllib.request.Request("https://www.googleapis.com/youtube/v3/commentThreads?part=snippet", body, {"Authorization": f"Bearer {at}", "Content-Type": "application/json"}), timeout=30).read()

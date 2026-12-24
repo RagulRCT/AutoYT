@@ -61,6 +61,11 @@ def main():
         cand = [k for k in templates.KINDS if k not in recent_t] or list(templates.KINDS)
         tkind = random.choices(cand, [analytics.weight(hist[:-1], k) for k in cand])[0] if (not is_long and random.random() < cfg.get("template_weight", 0.5)) else None
         try:
+            from pipeline import analytics as _an
+            cfg["_insights"] = _an.insights(hist[:-1]); w = _an.winner(hist[:-1]) if not is_long and not a.topic and random.random() < cfg.get("followup_chance", 0.25) else None
+            if w: cfg["_followup"] = f"{w.get('title')} (topic: {w.get('topic')}, language {w.get('language')})"; rec["follow_of"] = w["run"]; print("  Part 2 of:", cfg["_followup"])
+        except Exception as e: print("  learning skipped:", str(e)[:80])
+        try:
             topic = (topics.manual_topic(cfg, hist[:-1], a.topic, category) if a.topic else topics.pick_long_topic(cfg, hist[:-1], language, category)) if is_long else topics.manual_topic(cfg, hist[:-1], a.topic, category) if a.topic else topics.pick_topic(cfg, hist[:-1], language, category, templates.KINDS[tkind] if tkind else None)
         except Exception as e:
             print('  topic LLM failed, using evergreen fallback topic:', str(e)[:100]); topic = topics.fallback_topic(cfg, hist[:-1], language); tkind = None
@@ -68,7 +73,7 @@ def main():
         if tkind:
             try: tdata = templates.plan(tkind, topic); print("  template:", tkind, json.dumps(tdata)[:200])
             except Exception as e: print("  template plan failed, normal video:", e); tkind = None
-        cfg = prep(cfg, language, topic, hist[:-1]); cfg["_ep"] = 0 if is_long else sum(1 for h in hist[:-1] if h.get("status") in ("uploaded", "ready", "upload_failed") and h.get("kind") != "long") + 1; rec["episode"] = cfg["_ep"] or None
+        cfg = prep(cfg, language, topic, hist[:-1]); cfg["_ep"] = 0 if True else sum(1 for h in hist[:-1] if h.get("status") in ("uploaded", "ready", "upload_failed") and h.get("kind") != "long") + 1; rec["episode"] = cfg["_ep"] or None
         if is_long: topic["kids"] = False; cfg["_cap"] = cfg["long"]["cap"]
         category = topic["category"]
         rec.update(pillar=topic.get("pillar"), topic=topic["topic"], category=category, format=topic["format"], visual_style=topic["visual_style"], kids=topic["kids"], voice=cfg["_voice"], caption_style=cfg["_cap"], edit_style=cfg["_look"]["label"]); save_rec(hist, rec); print("  ->", topic)
@@ -117,7 +122,14 @@ def main():
             for _u in range(3):
                 try:
                     rec["youtube_id"] = upload.upload(cfg, s, mp4, os.path.join(d, "thumb.jpg"), topic["kids"], language, is_long)
-                    rec.update(status="uploaded", uploaded_at=utc_now()); print("https://youtu.be/" + rec["youtube_id"]); break
+                    rec.update(status="uploaded", uploaded_at=utc_now()); print("https://youtu.be/" + rec["youtube_id"])
+                    if rec.get("follow_of"):
+                        for h_ in hist:
+                            if h_["run"] == rec["follow_of"]: h_["followed_up"] = True
+                    if s.get("comment"):
+                        try: upload.comment(rec["youtube_id"], s["comment"])
+                        except Exception as e: print("  first comment skipped:", str(e)[:80])
+                    break
                 except Exception as e:
                     rec.update(status="upload_failed", error=str(e)[:300]); print("UPLOAD FAILED", _u + 1, e)
                     if "quota" in str(e).lower() or "403" in str(e) or "401" in str(e): break   # retrying won't help

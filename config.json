@@ -18,10 +18,7 @@
     "Tamil": {
       "pool": [
         "ta-IN-ValluvarNeural",
-        "ta-IN-PallaviNeural",
-        "ta-LK-KumarNeural",
-        "ta-MY-SuryaNeural",
-        "ta-SG-VenbaNeural"
+        "ta-IN-PallaviNeural"
       ],
       "kids": [
         "ta-IN-PallaviNeural",
@@ -200,5 +197,13 @@
       }
     }
   },
-  "tamil_voice_rate": "+40%"
+  "tamil_voice_rate": "+40%",
+  "gemini_tts": true,
+  "gemini_tts_langs": [
+    "Tamil"
+  ],
+  "gemini_tts_voices": {
+    "Tamil": "Kore"
+  },
+  "gemini_tts_tempo": 1.25
 }
