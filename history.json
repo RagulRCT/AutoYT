@@ -1606,5 +1606,28 @@
     "render_sec": 429,
     "youtube_id": "gTGBAvRmAc0",
     "uploaded_at": "2026-12-24T18:09:43+00:00"
+  },
+  {
+    "run": "20261224-220150",
+    "status": "upload_failed",
+    "topic": "What if you fell into a supermassive black hole?",
+    "language": "Tamil",
+    "category": "space_science",
+    "slot": null,
+    "kind": "short",
+    "started_at": "2026-12-24T22:01:50+00:00",
+    "episode": null,
+    "pillar": "space_science",
+    "format": "what_if",
+    "visual_style": "cinematic photo",
+    "kids": false,
+    "voice": "ta-IN-ValluvarNeural",
+    "caption_style": "boxed",
+    "edit_style": "teal_orange|slideleft",
+    "template": null,
+    "title": "\u0b95\u0bb0\u0bc1\u0ba8\u0bcd\u0ba4\u0bc1\u0bb3\u0bc8\u0b95\u0bcd\u0b95\u0bc1\u0bb3\u0bcd \u0bb5\u0bbf\u0bb4\u0bc1\u0ba8\u0bcd\u0ba4\u0bbe\u0bb2\u0bcd \u0b8e\u0ba9\u0bcd\u0ba9 \u0ba8\u0b9f\u0b95\u0bcd\u0b95\u0bc1\u0bae\u0bcd",
+    "seconds": 46.4,
+    "render_sec": 563,
+    "error": "HTTP Error 400: Bad Request"
   }
 ]
