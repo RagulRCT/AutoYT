@@ -1675,5 +1675,29 @@
     "seconds": 25.4,
     "render_sec": 269,
     "error": "HTTP Error 400: Bad Request"
+  },
+  {
+    "run": "20261225-180147",
+    "status": "uploaded",
+    "topic": "Inside a Kangaroo's Cozy Pouch: A Peek Into Nature's Backpack",
+    "language": "Tamil",
+    "category": "kids",
+    "slot": null,
+    "kind": "short",
+    "started_at": "2026-12-25T18:01:47+00:00",
+    "episode": null,
+    "pillar": "kids",
+    "format": "inside_look",
+    "visual_style": "cute 3D cartoon",
+    "kids": true,
+    "voice": "ta-IN-PallaviNeural",
+    "caption_style": "head",
+    "edit_style": "teal_orange|horzopen",
+    "template": "explode",
+    "title": "\u0b95\u0b99\u0bcd\u0b95\u0bbe\u0bb0\u0bc1 \u0baa\u0bc8\u0b95\u0bcd\u0b95\u0bc1\u0bb3\u0bcd \u0b87\u0bb0\u0bc1\u0b95\u0bcd\u0b95\u0bc1\u0bae\u0bcd \u0bae\u0bb0\u0bcd\u0bae\u0bae\u0bbe\u0ba9 \u0bb0\u0b95\u0b9a\u0bbf\u0baf \u0b89\u0bb2\u0b95\u0bae\u0bcd!",
+    "seconds": 45.4,
+    "render_sec": 218,
+    "youtube_id": "r96yUbpP3Oc",
+    "uploaded_at": "2026-12-25T18:05:30+00:00"
   }
 ]
