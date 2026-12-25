@@ -1652,5 +1652,28 @@
     "seconds": 40.5,
     "render_sec": 167,
     "error": "HTTP Error 400: Bad Request"
+  },
+  {
+    "run": "20261225-120144",
+    "status": "upload_failed",
+    "topic": "ISRO's LVM3 Bahubali Thrust Scaled to Commercial Airliners",
+    "language": "Tamil",
+    "category": "india_pride",
+    "slot": null,
+    "kind": "short",
+    "started_at": "2026-12-25T12:01:44+00:00",
+    "episode": null,
+    "pillar": "india_pride",
+    "format": "scale_comparison",
+    "visual_style": "neon sci-fi",
+    "kids": false,
+    "voice": "ta-IN-ValluvarNeural",
+    "caption_style": "head",
+    "edit_style": "teal_orange|cut",
+    "template": "scale",
+    "title": "\u0bb0\u0bbe\u0b95\u0bcd\u0b95\u0bc6\u0b9f\u0bcd \u0baa\u0bb2\u0bae\u0bcd \u0b8e\u0ba4\u0bcd\u0ba4\u0ba9\u0bc8 \u0bb5\u0bbf\u0bae\u0bbe\u0ba9\u0b99\u0bcd\u0b95\u0bb3\u0bc1\u0b95\u0bcd\u0b95\u0bc1 \u0b9a\u0bae\u0bae\u0bcd?",
+    "seconds": 25.4,
+    "render_sec": 269,
+    "error": "HTTP Error 400: Bad Request"
   }
 ]
