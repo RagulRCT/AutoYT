@@ -1629,5 +1629,28 @@
     "seconds": 46.4,
     "render_sec": 563,
     "error": "HTTP Error 400: Bad Request"
+  },
+  {
+    "run": "20261225-070143",
+    "status": "upload_failed",
+    "topic": "The 1,500 Times a Day Your Brain Predicts the Future",
+    "language": "English",
+    "category": "relatable",
+    "slot": null,
+    "kind": "short",
+    "started_at": "2026-12-25T07:01:43+00:00",
+    "episode": null,
+    "pillar": "relatable",
+    "format": "bignumber",
+    "visual_style": "museum macro",
+    "kids": false,
+    "voice": "en-US-AndrewMultilingualNeural",
+    "caption_style": "head",
+    "edit_style": "teal_orange|mixed",
+    "template": "bignumber",
+    "title": "Why Your Brain Hallucinates Reality Every Single Day",
+    "seconds": 40.5,
+    "render_sec": 167,
+    "error": "HTTP Error 400: Bad Request"
   }
 ]
