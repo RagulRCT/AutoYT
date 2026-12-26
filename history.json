@@ -1723,5 +1723,29 @@
     "render_sec": 156,
     "youtube_id": "Rshg-6kXF7U",
     "uploaded_at": "2026-12-25T22:04:31+00:00"
+  },
+  {
+    "run": "20261226-070136",
+    "status": "uploaded",
+    "topic": "Traditional Tamil Stone Carving vs Modern CNC Machines: The Interlocking Granite Secret",
+    "language": "Tamil",
+    "category": "india_pride",
+    "slot": null,
+    "kind": "short",
+    "started_at": "2026-12-26T07:01:36+00:00",
+    "episode": null,
+    "pillar": "india_pride",
+    "format": "versus",
+    "visual_style": "cinematic photo",
+    "kids": false,
+    "voice": "ta-IN-ValluvarNeural",
+    "caption_style": "head",
+    "edit_style": "teal_orange|cut",
+    "template": "versus",
+    "title": "\u0baa\u0bb4\u0bc8\u0baf \u0b95\u0bb2\u0bcd \u0ba4\u0b9a\u0bcd\u0b9a\u0bc1 \u0bb5\u0bc7\u0bb2\u0bc8 \u0bb5\u0bc6\u0b95\u0bc1\u0b95\u0bbe\u0bb2 \u0bb0\u0b95\u0b9a\u0bbf\u0baf\u0bae\u0bcd \u0bae\u0bb1\u0bcd\u0bb1\u0bc1\u0bae\u0bcd \u0ba8\u0bb5\u0bc0\u0ba9 \u0b8e\u0ba8\u0bcd\u0ba4\u0bbf\u0bb0\u0bae\u0bcd",
+    "seconds": 27.4,
+    "render_sec": 209,
+    "youtube_id": "nFO5v7cguI8",
+    "uploaded_at": "2026-12-26T07:05:09+00:00"
   }
 ]
