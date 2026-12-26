@@ -1771,5 +1771,29 @@
     "render_sec": 481,
     "youtube_id": "DTosa8rjHBU",
     "uploaded_at": "2026-12-26T12:10:05+00:00"
+  },
+  {
+    "run": "20261226-180202",
+    "status": "uploaded",
+    "topic": "Top 5 Deadliest Cosmic Collisions Waiting to Happen",
+    "language": "English",
+    "category": "space_science",
+    "slot": null,
+    "kind": "short",
+    "started_at": "2026-12-26T18:02:02+00:00",
+    "episode": null,
+    "pillar": "space_science",
+    "format": "countdown",
+    "visual_style": "cinematic photo",
+    "kids": false,
+    "voice": "en-US-AndrewMultilingualNeural",
+    "caption_style": "head",
+    "edit_style": "teal_orange|mixed",
+    "template": "countdown",
+    "title": "Top 5 Deadliest Cosmic Collisions Waiting to Happen",
+    "seconds": 38.6,
+    "render_sec": 371,
+    "youtube_id": "mEN7hOHIsWw",
+    "uploaded_at": "2026-12-26T18:08:19+00:00"
   }
 ]
