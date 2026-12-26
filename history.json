@@ -1747,5 +1747,29 @@
     "render_sec": 209,
     "youtube_id": "nFO5v7cguI8",
     "uploaded_at": "2026-12-26T07:05:09+00:00"
+  },
+  {
+    "run": "20261226-120159",
+    "status": "uploaded",
+    "topic": "Why a caterpillar turns completely into soup inside its cocoon",
+    "language": "Tamil",
+    "category": "kids",
+    "slot": null,
+    "kind": "short",
+    "started_at": "2026-12-26T12:01:59+00:00",
+    "episode": null,
+    "pillar": "kids",
+    "format": "pov",
+    "visual_style": "cute 3D cartoon",
+    "kids": true,
+    "voice": "ta-IN-PallaviNeural",
+    "caption_style": "boxed",
+    "edit_style": "teal_orange|mixed",
+    "template": null,
+    "title": "\u0b95\u0bae\u0bcd\u0baa\u0bb3\u0bbf\u0baa\u0bcd\u0baa\u0bc2\u0b9a\u0bcd\u0b9a\u0bbf \u0b95\u0bc2\u0ba3\u0bcd\u0b9f\u0bc1\u0b95\u0bcd\u0b95\u0bc1\u0bb3\u0bcd \u0b8e\u0baa\u0bcd\u0baa\u0b9f\u0bbf \u0b9a\u0bbe\u0bb1\u0bbe\u0b95 \u0bae\u0bbe\u0bb1\u0bc1\u0b95\u0bbf\u0bb1\u0ba4\u0bc1",
+    "seconds": 25.6,
+    "render_sec": 481,
+    "youtube_id": "DTosa8rjHBU",
+    "uploaded_at": "2026-12-26T12:10:05+00:00"
   }
 ]
