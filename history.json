@@ -1891,5 +1891,29 @@
     "render_sec": 483,
     "youtube_id": "_YsurjN3Jjs",
     "uploaded_at": "2026-12-27T18:09:59+00:00"
+  },
+  {
+    "run": "20261227-220154",
+    "status": "uploaded",
+    "topic": "The 1,000-Year Engineering Timeline of Earthquake-Proof Dravidian Temple Architecture",
+    "language": "Tamil",
+    "category": "india_pride",
+    "slot": null,
+    "kind": "short",
+    "started_at": "2026-12-27T22:01:54+00:00",
+    "episode": null,
+    "pillar": "india_pride",
+    "format": "timeline",
+    "visual_style": "cinematic photo",
+    "kids": false,
+    "voice": "ta-IN-ValluvarNeural",
+    "caption_style": "head",
+    "edit_style": "teal_orange|horzopen",
+    "template": "timeline",
+    "title": "\u0ba8\u0bbf\u0bb2\u0ba8\u0b9f\u0bc1\u0b95\u0bcd\u0b95\u0ba4\u0bcd\u0ba4\u0bc8 \u0ba4\u0bbe\u0b99\u0bcd\u0b95\u0bc1\u0bae\u0bcd \u0ba4\u0bbf\u0bb0\u0bbe\u0bb5\u0bbf\u0b9f \u0b95\u0bb1\u0bcd\u0b95\u0bb3\u0bcd \u0bb0\u0b95\u0b9a\u0bbf\u0baf\u0bae\u0bcd",
+    "seconds": 28.8,
+    "render_sec": 62,
+    "youtube_id": "AsrwsMoWxGY",
+    "uploaded_at": "2026-12-27T22:03:01+00:00"
   }
 ]
