@@ -1867,5 +1867,29 @@
     "render_sec": 260,
     "youtube_id": "FKvxBS6z4kY",
     "uploaded_at": "2026-12-27T12:06:28+00:00"
+  },
+  {
+    "run": "20261227-180151",
+    "status": "uploaded",
+    "topic": "The Total Lifetime Amount of Time Humans Spend Staring at Screens Scaled Up",
+    "language": "English",
+    "category": "relatable",
+    "slot": null,
+    "kind": "short",
+    "started_at": "2026-12-27T18:01:51+00:00",
+    "episode": null,
+    "pillar": "relatable",
+    "format": "scale_comparison",
+    "visual_style": "flat infographic",
+    "kids": false,
+    "voice": "en-US-AndrewMultilingualNeural",
+    "caption_style": "boxed",
+    "edit_style": "teal_orange|mixed",
+    "template": null,
+    "title": "Your Screen Time Is Much Worse Than You Think",
+    "seconds": 43.9,
+    "render_sec": 483,
+    "youtube_id": "_YsurjN3Jjs",
+    "uploaded_at": "2026-12-27T18:09:59+00:00"
   }
 ]
