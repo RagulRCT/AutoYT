@@ -1939,5 +1939,29 @@
     "render_sec": 99,
     "youtube_id": "Iipq0mUqFMY",
     "uploaded_at": "2026-12-28T07:03:47+00:00"
+  },
+  {
+    "run": "20261228-120956",
+    "status": "uploaded",
+    "topic": "Money habits: Why your brain tricks you into spending the 'last \u20b9500' impulsively",
+    "language": "Tamil",
+    "category": "relatable",
+    "slot": null,
+    "kind": "short",
+    "started_at": "2026-12-28T12:09:56+00:00",
+    "episode": null,
+    "pillar": "relatable",
+    "format": "before_after",
+    "visual_style": "flat infographic",
+    "kids": false,
+    "voice": "ta-IN-ValluvarNeural",
+    "caption_style": "boxed",
+    "edit_style": "teal_orange|mixed",
+    "template": null,
+    "title": "\u0b95\u0b9f\u0bc8\u0b9a\u0bbf \u0b85\u0b9e\u0bcd\u0b9a\u0bc1\u0ba8\u0bc2\u0bb1\u0bc1 \u0bb0\u0bc2\u0baa\u0bbe\u0baf\u0bcd \u0b8e\u0baa\u0bcd\u0baa\u0b9f\u0bbf \u0bae\u0bbe\u0baf\u0bae\u0bbe\u0baf\u0bcd \u0bae\u0bb1\u0bc8\u0b95\u0bbf\u0bb1\u0ba4\u0bc1",
+    "seconds": 26.7,
+    "render_sec": 351,
+    "youtube_id": "sHdT7gQXiow",
+    "uploaded_at": "2026-12-28T12:15:52+00:00"
   }
 ]
