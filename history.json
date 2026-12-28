@@ -1915,5 +1915,29 @@
     "render_sec": 62,
     "youtube_id": "AsrwsMoWxGY",
     "uploaded_at": "2026-12-27T22:03:01+00:00"
+  },
+  {
+    "run": "20261228-070203",
+    "status": "uploaded",
+    "topic": "The Growing Weight of Space Junk: From 1 Object in 1957 to 36,000+ Debris Threatening Orbit",
+    "language": "Tamil",
+    "category": "space_science",
+    "slot": null,
+    "kind": "short",
+    "started_at": "2026-12-28T07:02:03+00:00",
+    "episode": null,
+    "pillar": "space_science",
+    "format": "growth_story",
+    "visual_style": "neon sci-fi",
+    "kids": false,
+    "voice": "ta-IN-ValluvarNeural",
+    "caption_style": "head",
+    "edit_style": "teal_orange|cut",
+    "template": "growth",
+    "title": "\u0bb5\u0bbf\u0ba3\u0bcd\u0bb5\u0bc6\u0bb3\u0bbf\u0baf\u0bc8 \u0bae\u0bbf\u0bb0\u0b9f\u0bcd\u0b9f\u0bc1\u0bae\u0bcd \u0b86\u0baa\u0ba4\u0bcd\u0ba4\u0bc1 \u0bae\u0bc1\u0baa\u0bcd\u0baa\u0ba4\u0bcd\u0ba4\u0bbe\u0bb1\u0bc1 \u0b86\u0baf\u0bbf\u0bb0\u0bae\u0bcd \u0b95\u0bc1\u0baa\u0bcd\u0baa\u0bc8\u0b95\u0bb3\u0bcd",
+    "seconds": 30.1,
+    "render_sec": 99,
+    "youtube_id": "Iipq0mUqFMY",
+    "uploaded_at": "2026-12-28T07:03:47+00:00"
   }
 ]
