@@ -20,7 +20,8 @@ def prep(cfg, language, topic, hist=()):
     if not cfg.get("brand_fixed"):
         cfg["caption_highlight"] = random.choice(cfg.get("caption_palette", [cfg["caption_highlight"]]))
         cfg["voice_rate"] = random.choice(cfg.get("voice_rates", [cfg["voice_rate"]]))
-    if language == "Tamil" and cfg.get("tamil_voice_rate"): cfg["voice_rate"] = cfg["tamil_voice_rate"]   # Tamil sounds better at ~1.4x
+    if cfg.get("_long"): cfg["voice_rate"] = cfg["long"]["voice_rate"]   # long-form commentary: 1.5x
+    elif language == "Tamil" and cfg.get("tamil_voice_rate"): cfg["voice_rate"] = cfg["tamil_voice_rate"]   # Tamil sounds better at ~1.4x
     return cfg
 
 def save_rec(hist, rec):
@@ -51,6 +52,7 @@ def main():
     is_long = (a.kind == "long") if a.kind else random.random() < cfg.get("long_weight", 0.5)
     if is_long:
         edit.set_size(1920, 1080, 24); thumbnail.W, thumbnail.H = 1280, 720; images.LAND = True; cfg["_long"] = True; category = a.category
+        cfg["voice_rate"] = cfg["long"]["voice_rate"]; cfg["gemini_tts_tempo"] = cfg["long"]["gemini_tempo"]
     run = datetime.datetime.now().strftime("%Y%m%d-%H%M%S"); d = os.path.join(ROOT, "runs", run); os.makedirs(d)
     rec = {"run": run, "status": "running", "topic": None, "language": language, "category": category or "?", "slot": a.slot, "kind": "long" if is_long else "short", "started_at": utc_now()}
     hist.append(rec); save_history(hist)
@@ -65,6 +67,10 @@ def main():
             cfg["_insights"] = _an.insights(hist[:-1]); w = _an.winner(hist[:-1]) if not is_long and not a.topic and random.random() < cfg.get("followup_chance", 0.25) else None
             if w: cfg["_followup"] = f"{w.get('title')} (topic: {w.get('topic')}, language {w.get('language')})"; rec["follow_of"] = w["run"]; print("  Part 2 of:", cfg["_followup"])
         except Exception as e: print("  learning skipped:", str(e)[:80])
+        if is_long:
+            try:
+                from pipeline import trending; cfg["_trend"] = trending.growing(cfg); print("  trend:", (cfg["_trend"] or "none")[:160])
+            except Exception as e: print("  trend skipped:", str(e)[:80])
         try:
             topic = (topics.manual_topic(cfg, hist[:-1], a.topic, category) if a.topic else topics.pick_long_topic(cfg, hist[:-1], language, category)) if is_long else topics.manual_topic(cfg, hist[:-1], a.topic, category) if a.topic else topics.pick_topic(cfg, hist[:-1], language, category, templates.KINDS[tkind] if tkind else None)
         except Exception as e:

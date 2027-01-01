@@ -104,15 +104,15 @@ def pick_long_topic(cfg, hist, language, category=None):
     P = cfg["long"]["pillars"]; last = [h.get("pillar") for h in hist if h.get("pillar")][-2:]
     names = [n for n in P if n not in last] or list(P); pillar = random.choices(names, [P[n].get("weight", 1) for n in names])[0]
     audience = ("Tamil-speaking viewers (Tamil Nadu, Sri Lanka, Singapore, Malaysia); local examples are a bonus" if language == "Tamil" else "a global English-speaking audience")
-    prompt = (f"You are the head of content for a respected educational YouTube channel. Pillar: {pillar} = {P[pillar]['hint']}.\nAudience: {audience}.\nAlready covered (never repeat): {done}\n"
-              "Brainstorm 8 topics for a 5-7 minute video that is genuinely USEFUL and evergreen: people search for it, it teaches something real step by step, and it can be explained accurately. "
-              "Title idea should be a clear promise ('How X really works', 'The simple math behind Y', 'Z mistakes to avoid'). No politics, tragedies, crime, medical/legal/investment advice, or private individuals. "
-              f'Return JSON: {{"candidates":[{{"topic":str,"category":str (short label),"hook":str,"search_demand":int (1-10),"usefulness":int (1-10),"accuracy":int (1-10, how sure every claim is true)}}]}}')
+    prompt = (f"You are the head of content for {cfg['long'].get('channel', 'a respected educational YouTube channel')}. Pillar: {pillar} = {P[pillar]['hint']}.\nAudience: {audience}.\nAlready covered (never repeat): {done}\n"
+              "Brainstorm 8 video topics (8-10 minutes) that MCU fans are searching for right now and would binge: strong theories, debates, rankings, 'explained' and 'what happens next' angles. Title idea should be a curiosity-driven promise with a clear opinion or question. "
+              f"{cfg.get('_trend') or ''}\nOnly propose topics with a genuinely fresh angle and a scroll-stopping title; discard anything generic. Use only what was publicly announced or widely reported; anything else is clearly a THEORY. No private individuals, tragedies, or invented leaks. "
+              f'Return JSON: {{"candidates":[{{"topic":str,"category":str (short label),"hook":str,"search_demand":int (1-10),"usefulness":int (1-10),"accuracy":int (1-10, how sure every claim is true),"hook_strength":int (1-10),"novelty":int (1-10)}}]}}')
     c = llm_json(prompt)["candidates"]
     ok = [x for x in c if x.get("accuracy", 0) >= 8 and not _dup(x["topic"], done)] or [x for x in c if not _dup(x["topic"], done)] or c
-    best = max(ok, key=lambda x: x["search_demand"] + x["usefulness"] * 2 + x["accuracy"])
+    best = max(ok, key=lambda x: x.get("search_demand", 5) + x.get("usefulness", 5) + x.get("hook_strength", 5) * 2 + x.get("novelty", 5) * 2 + x.get("accuracy", 5))
     return {"topic": best["topic"], "hook": best.get("hook", ""), "why_trending": "", "category": (category or best.get("category") or pillar).lower(), "format": "long_explainer", "pillar": pillar,
-            "kids": False, "visual_style": pick_style(cfg, hist), "scores": {k: best.get(k) for k in ("search_demand", "usefulness", "accuracy")}}
+            "kids": False, "visual_style": pick_style(cfg, hist, cfg["long"].get("visual_style")), "scores": {k: best.get(k) for k in ("search_demand", "usefulness", "accuracy")}}
 
 
 FALLBACK = ["Why the sky is blue but sunsets are red", "How a black hole is born", "The size of the observable universe", "Why Indian trains run on time zones nobody notices",

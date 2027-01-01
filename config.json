@@ -1,8 +1,7 @@
 {
   "niche": "open: the AI picks the best-performing category each time, with a varied format and look per video",
   "language_weights": {
-    "Tamil": 50,
-    "English": 50
+    "English": 100
   },
   "trends_geo": {
     "Tamil": "IN",
@@ -168,34 +167,48 @@
       "hint": "whatever is trending today (use the Google Trends list) turned into a safe, verifiable explainer; no politics, tragedies or crime"
     }
   },
-  "long_weight": 0,
+  "long_weight": 1,
   "long": {
-    "scenes": 22,
-    "duration_target_sec": 360,
-    "min_sec": 300,
+    "scenes": 40,
+    "duration_target_sec": 540,
+    "min_sec": 420,
     "cap": "long",
+    "voice_rate": "+50%",
+    "gemini_tempo": 1.5,
+    "wps": {
+      "Tamil": 2.8,
+      "English": 3.6
+    },
+    "visual_style": "comic book",
+    "channel": "a Marvel/MCU commentary channel: a sharp, funny, opinionated fan voice (think witty friend ranting about the MCU, 'mokka commentary' energy), NOT a lecture. Conversational, jokes, strong takes, rhetorical questions, and theory-building.",
     "pillars": {
-      "science_explained": {
+      "doomsday_secret_wars": {
+        "weight": 4,
+        "hint": "Avengers: Doomsday and Secret Wars: what is known, cast, Doctor Doom, the multiverse saga endgame, and fan theories about how it ends"
+      },
+      "mcu_theories": {
         "weight": 3,
-        "hint": "a real science or space concept explained clearly from first principles, with worked examples and common misconceptions corrected"
+        "hint": "MCU fan theories and 'what if' analysis: hidden connections, Easter eggs, unresolved plot threads, how past films set up the future"
       },
-      "how_things_work": {
+      "rdj_doom": {
+        "weight": 2,
+        "hint": "Robert Downey Jr's return as Doctor Doom, what it means for the MCU, Tony Stark's legacy, and reactions"
+      },
+      "next_projects": {
         "weight": 3,
-        "hint": "how a familiar technology, machine, system or everyday thing really works, step by step, with practical takeaways"
+        "hint": "upcoming MCU movies and Disney+ shows: release slate, rumours, what each one sets up for the next Avengers film"
       },
-      "learn_skill": {
+      "mcu_explained": {
         "weight": 2,
-        "hint": "evidence-based study, memory, productivity and thinking skills a viewer can apply today (no medical advice)"
-      },
-      "history_india": {
-        "weight": 2,
-        "hint": "a well-documented chapter of Indian or world history/innovation explained with cause and effect and what we can learn"
-      },
-      "money_basics": {
-        "weight": 2,
-        "hint": "general, non-advice personal-finance and economics fundamentals (compound interest, inflation, budgeting logic) with simple calculations"
+        "hint": "MCU lore and timeline explained: Infinity Saga, multiverse, variants, Kang, Incursions, Fantastic Four/X-Men arrival, and ranking/comparing characters or films"
       }
-    }
+    },
+    "trend_queries": [
+      "Avengers Doomsday theory",
+      "MCU theory explained",
+      "Secret Wars MCU",
+      "Marvel news Doctor Doom RDJ"
+    ]
   },
   "tamil_voice_rate": "+40%",
   "gemini_tts": true,

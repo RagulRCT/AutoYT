@@ -1,3 +1,4 @@
+import json
 from .util import llm_json
 from .topics import FORMATS
 
@@ -73,15 +74,16 @@ SC = '{"narration": str, "image_prompt": str (ENGLISH, vivid, concrete, no text,
 
 def write_long_script(cfg, topic, language):
     """Outline first, then one small LLM call per chapter (small calls are far less likely to time out or be rate-limited than one huge call)."""
-    L = cfg["long"]; n = L["scenes"]; wps = cfg["words_per_sec"][language]; total_words = int(L["duration_target_sec"] * wps)
-    o = llm_json(f"Plan a USEFUL, REAL educational YouTube video of about {L['duration_target_sec'] // 60} minutes. Topic: {topic['topic']}. Category: {topic['category']}.\n{LANG[language]}\n"
+    L = cfg["long"]; n = L["scenes"]; wps = L.get("wps", cfg["words_per_sec"]).get(language, 2.6); total_words = int(L["duration_target_sec"] * wps)
+    VOICE = L.get("channel", "an educational channel") + " Clearly label what is CONFIRMED vs RUMOUR vs THEORY; never present a guess as fact; no invented quotes or leaks. Mention film/show names and real cast accurately. Every scene must add a new point, fact, joke or theory step (no padding)."
+    o = llm_json(f"Plan a gripping, REAL YouTube commentary video for {VOICE}\nAbout {L['duration_target_sec'] // 60} minutes. Topic: {topic['topic']}. Category: {topic['category']}.\n{LANG[language]}\n"
                  "Return JSON: {\"title\": str (<=80 chars, in the video language, specific and useful, curiosity without lies), \"thumb_text\": str (MAX 4 words), \"description\": str (2-3 sentences on what the viewer will learn, then 3 hashtags), "
                  "\"tags\": [str], \"sources\": [str] (3-6 real, named, checkable origins), \"chapters\": [{\"title\": str (short, in the video language), \"points\": [str] (the facts/steps/example/takeaway this chapter teaches)}]} "
-                 "with exactly 5 chapters: the first sets the hook and promise, the last is a recap with one thing to try today. Only verifiable facts; no medical, legal or investment advice.")
+                 "with exactly 6 chapters: the first sets the hook and promise, the last is a recap with one thing to try today. Only verifiable facts; no medical, legal or investment advice.")
     ch = o["chapters"][:6]; k = len(ch); counts = [n // k + (1 if j < n % k else 0) for j in range(k)]; scenes = []; prev = ""
     for j, c in enumerate(ch):
         wc = counts[j]; per = max(25, total_words // n)
-        p = (f"You are writing chapter {j + 1}/{k} of a long educational video titled {o['title']!r} (topic: {topic['topic']}).\n{LANG[language]}\n"
+        p = (f"You are writing chapter {j + 1}/{k} of a long commentary video for {VOICE}\nTitled {o['title']!r} (topic: {topic['topic']}).\n{LANG[language]}\n"
              f"Chapter: {c['title']}. Cover: {c.get('points')}.\nWrite exactly {wc} scenes, EACH narration about {per} spoken words (at least {int(per * 0.85)}): step by step, concrete example or real number, never filler. "
              + ("Scene 1 is a 1-2 sentence hook stating the question and what the viewer will understand by the end; no greeting, no channel intro. " if j == 0 else f"Continue naturally from: {prev!r}. ")
              + ("End with a tight recap, one thing to try today, and one specific reason to watch the next video; no sign-off cliches. " if j == k - 1 else "End so the next chapter feels like the natural next step. ")
@@ -102,6 +104,13 @@ def write_long_script(cfg, topic, language):
         scenes += got; prev = got[-1]["narration"]
         print(f"  chapter {j + 1}/{k}: {len(got)} scenes, {sum(len(x['narration'].split()) for x in got)} words")
     o["scenes"] = scenes; o.pop("chapters", None)
+    try:   # punch up the opening: the first 3 scenes decide retention
+        h = [x["narration"] for x in scenes[:3]]
+        r = llm_json(f"Rewrite these 3 opening lines of a YouTube MCU commentary ({VOICE}) to be a far stronger hook: open with a bold claim, shocking question or cliffhanger, promise the payoff, zero greeting/filler, keep facts and meaning, same language, similar length.\n{LANG[language]}\nLines: {json.dumps(h, ensure_ascii=False)}\nReturn JSON {{\"lines\": [3 strings]}}")
+        ln = r.get("lines") if isinstance(r, dict) else r
+        if isinstance(ln, list) and len(ln) == 3 and all(isinstance(x, str) and len(x.split()) >= 8 for x in ln):
+            for x, t in zip(scenes[:3], ln): x["narration"] = t
+    except Exception as e: print("  hook punch-up skipped:", str(e)[:80])
     return dedupe(o)
 
 
