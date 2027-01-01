@@ -65,7 +65,7 @@ def pick_look(hist=()):
     mode = random.choice(["cut", "one", "mixed", "mixed"])
     trans = [random.choice(TRANS)] if mode == "one" else None
     return {"grade": grade, "mode": mode, "trans": trans, "td": round(random.uniform(0.22, 0.4), 2), "speed": random.uniform(0.0005, 0.0011),
-            "flip": random.random() < 0.3, "label": f"{grade}|{mode if mode != 'one' else trans[0]}"}
+            "flip": False, "label": f"{grade}|{mode if mode != 'one' else trans[0]}"}
 
 def _motion(kind, n, speed):
     cx, cy = "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"
