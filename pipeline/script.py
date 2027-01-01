@@ -70,7 +70,7 @@ LSCHEMA = ('{"title": str (<=80 chars, in the video language, specific and usefu
            '"scenes": [{"chapter": str (a short chapter title ONLY on the first scene of each chapter, otherwise ""), "narration": str, "image_prompt": str (ENGLISH, vivid, concrete, no text, no real faces), '
            '"media": "stock" or "generated", "stock_query": str (2-3 plain English keywords for a stock-photo search)}]}')
 
-SC = '{"narration": str, "image_prompt": str (ENGLISH, vivid, concrete, no text, no real faces), "media": "stock" or "generated", "stock_query": str (2-3 plain English keywords)}'
+SC = '{"narration": str, "image_prompt": str (ENGLISH, vivid, concrete, no text, no logos, no UI icons), "media": "stock" or "generated", "stock_query": str (for MCU videos: the REAL actor or director full name alone, e.g. "Robert Downey Jr" or "Anthony Russo" or "Chris Hemsworth", or an event like "San Diego Comic-Con Marvel panel"; leave "" if the scene is about a fictional object/idea)}'
 
 def write_long_script(cfg, topic, language):
     """Outline first, then one small LLM call per chapter (small calls are far less likely to time out or be rate-limited than one huge call)."""

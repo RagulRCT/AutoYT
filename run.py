@@ -98,7 +98,9 @@ def main():
         rec["title"] = s["title"]; save_rec(hist, rec)
         imgs = None
         if tkind: print("[3/6] template (no images needed)")
-        else: print("[3/6] images"); imgs = images.make_images(cfg, s, d)
+        else:
+            print("[3/6] images"); imgs = images.make_images(cfg, s, d)
+            if images.ATTR: s["description"] = (s.get("description") or "") + "\n\nPhoto credits: " + "; ".join(images.ATTR[:12])
         print("[4/6] voice"); wav, sc, total = voice.make_voice(cfg, s, d); print("  voice seconds", round(total, 1))
         if tkind:
             try:

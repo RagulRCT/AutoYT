@@ -62,6 +62,34 @@ def _commons(query, seed):
     if not ok: raise RuntimeError("no commons public-domain result")
     return _req(ok[seed % len(ok)])
 
+ATTR = []   # credits for CC-BY / CC-BY-SA pictures used (required by those licences)
+def _commons_cc(query, seed):
+    """Wikimedia Commons photos of real people/events (e.g. Comic-Con panels): CC0, public domain, CC-BY, CC-BY-SA only. Credit is recorded in ATTR."""
+    import re as _r
+    r = json.loads(_req("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode({
+        "action": "query", "generator": "search", "gsrsearch": "filetype:bitmap " + query, "gsrnamespace": 6, "gsrlimit": 30, "prop": "imageinfo",
+        "iiprop": "url|size|extmetadata", "iiurlwidth": 1600, "format": "json"})))
+    ok = []
+    for pg in (r.get("query", {}).get("pages", {}) or {}).values():
+        ii = (pg.get("imageinfo") or [{}])[0]; em = ii.get("extmetadata", {}); lic = em.get("LicenseShortName", {}).get("value", "")
+        if ii.get("thumburl") and ii.get("width", 0) >= 700 and _r.match(r"(?i)(public domain|cc0|pd|cc[ -]by(-sa)?[ -]\d)", lic):
+            who = _r.sub("<[^>]+>", "", em.get("Artist", {}).get("value", "Wikimedia Commons"))[:60]
+            ok.append((ii["thumburl"], f"{who} / {lic} / {pg.get('title', '').replace('File:', '')[:50]}"))
+    if not ok: raise RuntimeError("no commons result")
+    u, credit = ok[seed % len(ok)]; d = _req(u)
+    if credit not in ATTR: ATTR.append(credit)
+    return d
+
+def _openverse(query, seed):
+    """Openverse: CC0 / public domain / CC-BY / CC-BY-SA images cleared for commercial use. Credit recorded in ATTR."""
+    r = json.loads(_req("https://api.openverse.org/v1/images/?" + urllib.parse.urlencode({"q": query, "license_type": "commercial", "license": "cc0,pdm,by,by-sa", "page_size": 20, "size": "large", "aspect_ratio": "wide" if LAND else "tall"}), headers={"User-Agent": "video-automation/1.0"}))
+    ok = [x for x in r.get("results", []) if x.get("url") and not x.get("mature")]
+    if not ok: raise RuntimeError("no openverse result")
+    x = ok[seed % len(ok)]; d = _req(x["url"], headers={"User-Agent": "video-automation/1.0"})
+    credit = f"{(x.get('creator') or 'unknown')[:50]} / CC {x.get('license', '').upper()} {x.get('license_version', '')} / {(x.get('title') or '')[:40]}".strip()
+    if credit not in ATTR: ATTR.append(credit)
+    return d
+
 _SPACE = ("space", "astronom", "universe", "planet", "cosmos", "physics", "black hole", "galax", "solar", "nasa")
 _REAL = _SPACE + ("history", "nature", "animal", "geograph", "science", "earth", "ancient", "engineer")
 
@@ -140,6 +168,8 @@ def _one(cfg, i, sc, seen, outdir):
     if cfg.get("real_footage", True) and sc.get("media", "stock") != "generated":   # real public-domain pictures first when the topic suits them
         if any(k in cat or k in q.lower() for k in _REAL): chain.insert(0, ("img", lambda s: _commons(q, s)))
         if any(k in cat or k in q.lower() for k in _SPACE): chain.insert(0, ("img", lambda s: _nasa(q, s)))
+    if cfg.get("_long") and (sc.get("stock_query") or "").strip():   # MCU commentary: real cast / director / convention photos first, comic-style art as fallback
+        sq = sc["stock_query"]; chain = [("img", lambda s: _commons_cc(sq, s)), ("img", lambda s: _openverse(sq, s)), ("img", lambda s: _commons_cc(sq + " cosplay", s)), ("img", lambda s: _openverse("marvel cosplay comic con", s)), poll]
     if os.environ.get("GEMINI_API_KEY") and cfg.get("gemini_images"): chain.insert(0, ("img", lambda s: _gemini(prompt, s)))
     if os.environ.get("CF_ACCOUNT_ID") and os.environ.get("CF_API_TOKEN"): chain.insert(0, ("img", lambda s: _cloudflare(prompt, s)))
     for attempt in range(4):
