@@ -1963,5 +1963,29 @@
     "render_sec": 351,
     "youtube_id": "sHdT7gQXiow",
     "uploaded_at": "2026-12-28T12:15:52+00:00"
+  },
+  {
+    "run": "20270101-074341",
+    "status": "uploaded",
+    "topic": "Battleworld Explained: How Avengers: Secret Wars Will Soft-Reboot the Entire MCU",
+    "language": "English",
+    "category": "worldbuilding theory",
+    "slot": null,
+    "kind": "long",
+    "started_at": "2027-01-01T07:43:41+00:00",
+    "episode": null,
+    "pillar": "doomsday_secret_wars",
+    "format": "long_explainer",
+    "visual_style": "comic book",
+    "kids": false,
+    "voice": "en-US-AndrewMultilingualNeural",
+    "caption_style": "long",
+    "edit_style": "teal_orange|slideright",
+    "template": null,
+    "title": "Why Avengers: Secret Wars Will Totally Reset the MCU",
+    "seconds": 441.5,
+    "render_sec": 1293,
+    "youtube_id": "Yxcqgo4ara8",
+    "uploaded_at": "2027-01-01T08:05:23+00:00"
   }
 ]
