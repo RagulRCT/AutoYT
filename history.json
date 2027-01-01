@@ -1987,5 +1987,29 @@
     "render_sec": 1293,
     "youtube_id": "Yxcqgo4ara8",
     "uploaded_at": "2027-01-01T08:05:23+00:00"
+  },
+  {
+    "run": "20270101-083332",
+    "status": "uploaded",
+    "topic": "Why RDJ's Doctor Doom CANNOT Just Be an Evil Tony Stark Variant (And How Marvel Fixes This)",
+    "language": "English",
+    "category": "mcu debates",
+    "slot": null,
+    "kind": "long",
+    "started_at": "2027-01-01T08:33:32+00:00",
+    "episode": null,
+    "pillar": "mcu_theories",
+    "format": "long_explainer",
+    "visual_style": "comic book",
+    "kids": false,
+    "voice": "en-US-AndrewMultilingualNeural",
+    "caption_style": "long",
+    "edit_style": "teal_orange|mixed",
+    "template": null,
+    "title": "Why RDJ's Doctor Doom Can't Just Be Evil Iron Man",
+    "seconds": 514.1,
+    "render_sec": 2618,
+    "youtube_id": "DJY0DGSz3Q0",
+    "uploaded_at": "2027-01-01T09:17:15+00:00"
   }
 ]
